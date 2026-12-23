@@ -6,17 +6,22 @@ Depo kök dizininde:
 
 ```bash
 python tests/test_carvis_offline.py
+python tests/test_map_probe.py
+python tests/test_map_image.py
+python tests/test_frontend_assets.py
 python -m compileall -q custom_components
 node --check www/carvis-test-card.js
+node --check custom_components/tcl_sweeva/frontend/carvis-loader.js
+node tests/test_map_frontend.js
 node tests/test_frontend.js
 python tests/check_release.py
 ```
 
-Python çevrimdışı test gerçek fonksiyonları AST aracılığıyla ayırarak sahte cloud, coordinator ve AWS publish çağrılarıyla çalıştırır. Home Assistant, gerçek hesap, ağ veya robot gerektirmez. Bunlar tam HA runtime testi değildir. JS simülasyonu temel varlık seçimini doğrular; gerçek HA shadow DOM uyumluluğunu kanıtlamaz.
+Python çevrimdışı test gerçek fonksiyonları AST aracılığıyla ayırarak sahte cloud, coordinator ve AWS publish çağrılarıyla çalıştırır. Home Assistant, gerçek hesap, ağ veya robot gerektirmez. Bunlar tam HA runtime testi değildir. JS simülasyonu temel varlık seçimini, gruplu menüyü, tek açık bölüm ve harita gösterme mantığını doğrular; gerçek HA shadow DOM uyumluluğunu kanıtlamaz.
 
 Test kapsamı: V11 temizlik, duraklat/devam/stop/şarj servisleri, doğru topic, paket alanları, QoS, aktif harita API yolu, mapId vs mapID, X/Y özeti, yanlış harita ve eksik hedef reddi, API 401/403 davranışı, eski sürüme fallback, manuel karşılaştırma, sorgu sürerken stop ile iptal, temel locate ve ham test parametreleri.
 
-Gerçek cihazda V12 aktif harita sorgusu ve normal şarj dönüşü geliştirici tarafından doğrulanmıştır. Tam GitHub paketinin canlı HA kurulumu, tüm firmware'ler, HACS kurulumu, otomatik JS gear algılama, her hedef modu ve yeni çeviriler ayrı ayrı yeniden test edilmelidir.
+Gerçek cihazda V12 aktif harita sorgusu ve normal şarj dönüşü geliştirici tarafından doğrulanmıştır. V13-B gerçek haritasının görüntülendiği de kullanıcı tarafından doğrulanmıştır. V13 çevrimdışı testleri ayrıca Base64/LZ4, PNG, koordinat dönüşümü, image URL kontrolü, frontend statik kayıt ve menü mantığını kapsar. Tam GitHub paketinin canlı HA kurulumu, HACS, V13-C menüsü, her hedef modu ve farklı firmware sürümleri ayrı ayrı doğrulanmalıdır.
 
 ## Fiziksel test matrisi
 
@@ -29,7 +34,7 @@ Gerçek cihazda V12 aktif harita sorgusu ve normal şarj dönüşü geliştirici
 7. Fan: her seviye robotla eşleşir. Robotu bul ve ışık ayrı test edilir.
 8. Oda/bölge/nokta: sadece doğrulanmış hedefler, gözetimli ortam.
 9. Harita okuması reddi: hata görünür, normal polling çalışmayı sürdürür.
-10. Yeni robot adı/çok cihaz: Carvis paneli yalnızca açık V12 cihazını hedefler.
+10. Yeni robot adı/çok cihaz: Carvis paneli yalnızca açık 6500 cihazını hedefler.
 
 Gönderimin fiziksel etkisini gözlemleyin. Hareket beklenmedikse robotu durdurun, yanlış harita veya hedefle seri deneme yapmayın.
 
@@ -44,4 +49,4 @@ Gönderimin fiziksel etkisini gözlemleyin. Hareket beklenmedikse robotu durduru
 
 ## Bilinen sınırlar
 
-Bağlantı kesilirse bulut kontrolü çalışmaz. AWS izinleri firmware/bölgeye göre farklılık gösterebilir. `cloudType=1` EMQ kontrolü uygulanmadı. Aktif harita bulunamazsa önceki V11 uyumluluk fallback'i 1 olabilir; bu başka cihazlar için doğru kabul edilemez. Görsel harita, koordinat dönüştürme ve canlı yol izi V12'de mevcut değildir.
+Bağlantı kesilirse bulut kontrolü çalışmaz. AWS izinleri firmware/bölgeye göre farklılık gösterebilir. `cloudType=1` EMQ kontrolü uygulanmadı. Aktif harita bulunamazsa önceki V11 uyumluluk fallback'i 1 olabilir; bu başka cihazlar için doğru kabul edilemez. V13 görsel harita ve istasyon koordinat dönüşümü vardır; canlı robot konumu, rota izi ve haritadan hedef seçimi yoktur. PNG yalnızca bellekte saklanır; HA Image proxy kullanılır. Harita özet özellikleri HA kayıtlarına girebilir.

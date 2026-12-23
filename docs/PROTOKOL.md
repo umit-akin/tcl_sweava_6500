@@ -33,11 +33,11 @@ TCL REST yanıtının `data` içindeki `mapData` nesnesi (alternatif olarak `swe
 | mapId | Mobil istemcinin servis çağrılarında kullandığı aktif harita kimliği |
 | mapID | Ayrı alan; mapId yerine kullanılmaz |
 | chargeHandlePos | Şarj istasyonu ham X/Y |
-| chargeHandlePhi | Ham yön değeri; birimi/dönüşümü henüz belirlenmedi |
+| chargeHandlePhi | Ham yön değeri; istemcide yön açısı -phi/1000 + π/2 radyan |
 | width, height, resolution | Harita boyutu ve çözünürlük |
 | x_min, y_min | Harita koordinat başlangıcı |
-| map, lz4_len, base64_len | Harita ve sıkıştırma/uzunluk alanları; gösterim için ayrıca çözümleme gerekir |
-| area, autoAreaValue | Oda/alan kayıtları; V12 yalnızca kayıt sayısını özetler |
+| map, lz4_len, base64_len | Harita ve sıkıştırma/uzunluk alanları; V13-B bunları çözümler |
+| area, autoAreaValue | Oda/alan kayıtları; V13 raster renkleri görüntüler; bu geometriler henüz hedef eşlemesine dönüştürülmedi |
 | createTime, updateTime | Oluşturma/güncelleme ham değerleri |
 
 Aktif harita uygunluğu mobil istemcideki koşulla uyumlu şekilde kontrol edilir: `map` alanı string ve en az 16 karakter, `mapId` 0..2147483647 arası tam sayı olmalıdır. Ham harita, seri numarası ve alan geometrisi HA state attribute'larına yazılmaz.
@@ -109,3 +109,19 @@ Aktif hata kodu önceliklidir. currentStatus varsa eski veya gecikmiş pauseSwit
 `carvis_map_read`: yalnızca aktif harita okur. `carvis_clean_config`: yerel plan seçer, hareket ettirmez. `carvis_charge_test`: manuel veya bilinen mapId ile hareket başlatır; normal istasyon düğmesinin yerini almak zorunda değildir.
 
 Geliştirici panelindeki ham sayısal shadow testi, 120 saniyelik Shadow dinleme, MQTT probe ve uç nokta envanteri yalnızca teşhis içindir. Raw test komutları normal kullanım için önerilmez. MQTT probe, eski EU AWS tanı denemesinden kalmıştır; başka bölge ve izinlerde çalışmayabilir. Çıkan dosyalar yerel HA yapılandırma klasöründe kalır.
+
+## 7. V13 harita çizimi
+
+Kullanıcının kendi cihazından elde ettiği uygulama davranışı ve alan tanımları incelenerek özgün Python kod çözücüsü oluşturuldu. Akış:
+
+1. Orijinal map string uzunluğu base64_len ile kontrol edilir. Boşluklar + olarak düzeltilir; standart Base64 çözülür.
+2. Sıkıştırılmış veri uzunluğu lz4_len ile eşleşmelidir. Ham LZ4 blok (frame değil) çıktısı tam width × height byte olmalıdır. Sınırlar aşılırsa ve veri bozuksa reddedilir.
+3. Raster Y ekseni bir kez çevrilir. 1–64 oda ID'leri kendi renk paletimizle, diğer değerler duvar/zemin/bilinmeyen olarak gösterilir. Bu görsel ID'leri komut hedefleri olarak henüz eşlenmedi.
+4. İstasyonun ham X/Y değerleri milimetre ölçeğinden piksele çevrilir: x = (X / 1000 - x_min) / resolution; y = height - (Y / 1000 - y_min) / resolution. Harita sınırı içindeyse özgün işaret çizilir.
+5. PNG bellekte oluşturulur; HA Image varlığı ve kendi image proxy URL'si üzerinden gösterilir. Ham raster veya PNG kamuya açık bir www dizininde saklanmaz. Kullanıcı yenilemesi yeni API okuması yapar; image isteği önbelleği kullanır.
+
+carvis_map_render: görüntüyü yenile; carvis_map_probe: biçim/sayısal istatistik. İkisi de salt okunurdur. Canlı robot konumu ve yolu bu API'den henüz çıkarılmadı.
+
+## 8. V13-C arayüz ve tam paket
+
+Frontend modülleri custom_components/tcl_sweeva/frontend içindedir. Entegrasyon iki statik dosyayı HA HTTP üzerinden kaydeder ve frontend'in extra JS URL kaydına sürümlü yükleyici ekler. Yükleyici HA arayüzü hazır olunca özel kartları getirir. Çoklu hesap veya reload'da aynı kayıt tekrar yapılmaz. Arayüz hatasının robot kontrollerini devre dışı bırakmaması hedeflenir. JS, açık vacuum entity'sine göre harita simgesi/dişli ve gruplu menüyü yönetir; HA'nın iç DOM değişikliklerinde manuel kart alternatifi vardır.

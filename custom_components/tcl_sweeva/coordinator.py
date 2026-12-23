@@ -5,7 +5,7 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
@@ -19,6 +19,8 @@ from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .history import HistoryTracker
 from .models import RobotInfo, RobotState
 from .map_data import MAX_MAP_ID, summarize_current_map, valid_map_id
+from .map_probe import inspect_map_payload
+from .map_image import render_current_map
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,6 +74,13 @@ class SweevaCoordinator(DataUpdateCoordinator[SweevaSnapshot]):
         self.clean_plan = {"mode": "auto", "mapId": None, "regionIds": [], "point": None, "cleanTimes": 1}
         self.clean_revision = 0
         self._map_lock = asyncio.Lock()
+        self._map_probe_lock = asyncio.Lock()
+        self._map_probe: dict = {"status": "not_read"}
+        self._map_render_lock = asyncio.Lock()
+        self._map_visual: dict = {"status": "not_read"}
+        self.map_png: bytes | None = None
+        self.map_image_updated_at: datetime | None = None
+        self.map_image_entity_id: str | None = None
         self._map_info: dict = {}
         self._map_status = "not_read"
         self._map_error: str | None = None
@@ -221,6 +230,62 @@ class SweevaCoordinator(DataUpdateCoordinator[SweevaSnapshot]):
             self._map_checked_at = int(time.time())
             self.async_update_listeners()
             return dict(self._map_info) if self._map_status == "ok" else None
+
+    @property
+    def map_probe_diagnostics(self) -> dict:
+        return dict(self._map_probe)
+
+    async def async_inspect_map(self) -> None:
+        """Optional V13 format probe. No motion, raw map storage, or auto polling."""
+        if self._map_probe_lock.locked():
+            return
+        async with self._map_probe_lock:
+            self._map_probe = {"status": "reading"}
+            self.async_update_listeners()
+            try:
+                # Serialize cloud GET with V12 active-map resolution, not CPU decoding.
+                async with self._map_lock:
+                    raw = await self.cloud.async_get_current_map(self.robot.device_id)
+                info = await self.hass.async_add_executor_job(inspect_map_payload, raw)
+            except TclAuthError:
+                info = {"status": "unavailable", "error": "TCL authentication rejected"}
+            except TclApiError as err:
+                info = {"status": "unavailable", "error": str(err)}
+            except ValueError as err:
+                info = {"status": "unavailable", "error": str(err)}
+            except Exception as err:
+                info = {"status": "unavailable", "error": type(err).__name__}
+            self._map_probe = {**info, "checked_at": int(time.time())}
+            self.async_update_listeners()
+
+    @property
+    def map_visual_diagnostics(self) -> dict:
+        return dict(self._map_visual)
+
+    async def async_render_map(self) -> None:
+        """Explicit read-only refresh. Cache only PNG in RAM, not raw map or raster."""
+        if self._map_render_lock.locked():
+            return
+        async with self._map_render_lock:
+            self._map_visual = {"status": "reading"}
+            self.async_update_listeners()
+            try:
+                async with self._map_lock:
+                    raw = await self.cloud.async_get_current_map(self.robot.device_id)
+                png, info = await self.hass.async_add_executor_job(render_current_map, raw)
+            except TclAuthError:
+                info = {"status": "unavailable", "error": "TCL authentication rejected"}
+                png = None
+            except (TclApiError, ValueError) as err:
+                info = {"status": "unavailable", "error": str(err)}
+                png = None
+            except Exception as err:
+                info = {"status": "unavailable", "error": type(err).__name__}
+                png = None
+            self.map_png = png
+            self.map_image_updated_at = datetime.now(timezone.utc) if png is not None else None
+            self._map_visual = {**info, "checked_at": int(time.time())}
+            self.async_update_listeners()
 
     async def async_resolve_map(self, explicit: int | None = None) -> tuple[int, str]:
         """Use the actual active map, retaining V11 fallback for unavailable maps."""

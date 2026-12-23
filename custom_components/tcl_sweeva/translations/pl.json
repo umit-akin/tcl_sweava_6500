@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Konto TCL Home",
+        "title": "TCL Sweeva 6500",
         "description": "Zaloguj się kontem używanym w aplikacji TCL Home.",
         "data": {
           "username": "E-mail",
@@ -134,6 +134,12 @@
       "odograph_right": {
         "name": "Drogomierz prawego koła"
       }
+    },
+    "image": {
+      "map": {
+        "name": "Mapa"
+      }
     }
-  }
+  },
+  "title": "TCL Sweeva 6500"
 }

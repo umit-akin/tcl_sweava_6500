@@ -56,7 +56,7 @@ class SweevaConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = error
             else:
                 return self.async_create_entry(
-                    title=username,
+                    title="TCL Sweeva 6500",
                     data={CONF_USERNAME: username, CONF_PASSWORD: user_input[CONF_PASSWORD]},
                 )
         return self.async_show_form(

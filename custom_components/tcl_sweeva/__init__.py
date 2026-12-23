@@ -14,6 +14,7 @@ from homeassistant.helpers.storage import Store
 from .api import TclApiError, TclAuthError, TclCloud
 from .const import DOMAIN
 from .coordinator import SweevaCoordinator
+from .frontend_assets import async_register_frontend
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,6 +25,7 @@ PLATFORMS: list[Platform] = [
     Platform.BUTTON,
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
+    Platform.IMAGE,
 ]
 
 
@@ -73,6 +75,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SweevaConfigEntry) -> bo
     entry.runtime_data = SweevaData(cloud=cloud, coordinators=coordinators, errors=errors)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await async_register_frontend(hass)
     return True
 
 

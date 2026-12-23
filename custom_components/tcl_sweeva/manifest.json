@@ -1,6 +1,6 @@
 {
   "domain": "tcl_sweeva",
-  "name": "TCL Sweeva",
+  "name": "TCL Sweeva 6500",
   "codeowners": [
     "@umit-akin"
   ],
@@ -12,5 +12,8 @@
   "requirements": [
     "boto3>=1.34"
   ],
-  "version": "0.12.0"
+  "version": "0.13.0",
+  "after_dependencies": [
+    "frontend"
+  ]
 }

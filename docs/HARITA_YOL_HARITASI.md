@@ -1,26 +1,18 @@
-# Sonraki hedef: Home Assistant içinde canlı harita
+# Harita geliştirme yol haritası
 
-V12'nin başarıyla tamamlanan kısmı aktif harita kimliği ve şarj istasyonu özetini okumaktır. Aşağıdaki maddeler henüz gerçekleştirilmiş özellikler değil, V13 ve sonraki sürümler için araştırma planıdır.
+V12: aktif harita kimliği ve istasyon özeti gerçek cihazda doğrulandı.
+V13-A/B/C: biçim analizi, salt okunur görsel ve gruplandırılmış harita/menü arayüzü.
 
-| Aşama | Çıktı | Doğrulama |
-|---|---|---|
-| 1. Harita yanıtı | Kişisel bilgi çıkarılmış küçük test fixture'ı, format alanları | Mevcut harita kimliği ve veri uzunluğu eşleşmeli |
-| 2. Harita kod çözme | Base64/LZ4 kullanan akış varsa kesin sırayı ve veri yapısını tespit et; piksel haritası üret | Boyutlar, maksimum çıktı sınırı ve hatalı girdiler doğrulanmalı |
-| 3. Koordinat sistemi | x_min, y_min, resolution, chargeHandlePos ve chargeHandlePhi ilişkisi | Resmi mobil uygulamadaki istasyon konumuyla karşılaştır |
-| 4. Oda ve alan verisi | Doğru ID, poligon, ad ve renk eşlemesi | Gerçek haritaya ait alanlar ayrı ayrı doğrulanmalı |
-| 5. Canlı robot / rota | Konum ve path verisinin kaynağı; update zamanı | Tazelik ve geçersiz/eski konum gösterimi |
-| 6. HA harita kartı | SVG veya canvas tabanlı özgün harita, zoom, istasyon, robot, oda ve yol izi | Mobil/masaüstü, çok cihaz, harita değişiklikleri |
-| 7. Etkileşim | Görsel oda seçimi ve noktaya/alan hedefi; gerçek ID/koordinat ile mevcut V12 servislerini kullan | Kullanıcı onaylı fiziksel test, yanlış harita ID engeli |
+| Aşama | Durum |
+|---|---|
+| Aktif mapId ve istasyon konumu | V12 tamamlandı; kullanıcı fiziksel dönüşü doğruladı |
+| Base64 + ham LZ4, width × height raster | V13-B tamamlandı; sentetik test ve gerçek harita görüntüsü |
+| Milimetre → piksel dönüşümü, istasyon işareti | V13-B uygulanmış; farklı haritalarda karşılaştırma yapılmalı |
+| HA Image ve özel harita kartı | V13-B mevcut, elle yenilenir |
+| Gruplu menü ve harita simgesi | V13-C mevcut, çevrimdışı mantık testleri; canlı HA tarayıcı testi bekliyor |
+| Oda adı, gerçek servis ID ve poligon eşlemesi | Sonraki çalışma |
+| Canlı robot konumu, hareket izi, veri tazeliği | Sonraki çalışma |
+| Harita üzerinde oda seçimi / hedefli temizlik | Önce ID'leri ve koordinatları doğrula |
+| Yasak bölgeler, harita yönetimi | Araştırma; yazma komutları ayrı doğrulama gerektirir |
 
-## Tasarım kararları
-- Gerçek uygulama görselleri veya animasyonları kopyalanmamalı; özgün harita kartı hazırlanmalı.
-- Robotun rotası HA tarafından hesaplanmamalı; navigasyon cihazın görevi. Harita kartı gözlem ve doğru hedef seçimi için kullanılacak.
-- Harita görüntüsü yalnızca yetkili HA kullanıcısına sunulmalı; ev planı herkese açık `www` dizinine kaydedilmemeli.
-- Ham Base64/LZ4 verisi ve sık değişen rota bilgisi recorder'da sürekli tutulmamalı. Boyut sınırları, parse doğrulama ve cache stratejisi eklenmeli.
-- API sorgusu kontrol komutlarını gereksiz geciktirmemeli; harita değişince cache geçersiz sayılmalı.
-- `mapId` ve `mapID` farklı alanlardır. Koordinat yönü/ölçeği kanıtlanana kadar X/Y ham değer kabul edilmelidir.
-- Görsel haritadan tetiklenen hareket her zaman doğrulanmış aktif mapId ile gönderilmeli.
-
-## V12 kabul kriteri
-
-Canlı harita çalışması öncesi çalışan V12 sürümü yedeklenmeli, yeni dal oluşturulmalı ve istasyona dönüş, duraklatma, temizliği başlatma kontrolleri regression test olarak korunmalıdır.
+Şu anki harita salt okunurdur. Robotun navigasyon ve engel algılama algoritması değişmez; HA en kısa yolu hesaplamaz. Evin gerçek haritasını, konumunu, seri numarasını veya ham ağ verisini halka açık repoya koymayın. Testler için sentetik küçük geometriler kullanılmalıdır.

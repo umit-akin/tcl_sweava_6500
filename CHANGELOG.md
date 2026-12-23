@@ -1,5 +1,15 @@
 # Değişiklikler
 
+## 0.13.0 — Carvis V13 (24 Aralık 2026)
+
+- V13-A: Salt okunur harita biçimi analizi; Base64/LZ4 adayları, boyut ve byte istatistikleri.
+- V13-B: Doğrulanmış Base64 ve ham LZ4 blok çözümü, uzunluk/ölçü kontrolleri, Y ekseni dönüşümü, bağımsız renk paleti ve istasyon konum işareti. Gerçek haritanın göründüğü geliştirici tarafından doğrulandı.
+- PNG görüntüsü HA Image varlığı üzerinden, bellekte ve elle yenilemeyle sunulur; ham harita state veya /www dosyasına yazılmaz.
+- V13-C: Harita simgesi harita bölümünü açar/kapatır; sağ dişli gruplu açılır menü sunar, seçilen bölüm dışında diğerleri gizlenir. Robotu bul işlevi Kullanım grubuna taşındı; standart hareket kontrolleri korunur.
+- Tek klasör paketlemesi: frontend modülleri entegrasyon içine alındı, otomatik statik URL/JS kaydı, eski www kaynakları kaldırılmalı.
+- Manifest ve setup adı TCL Sweeva 6500, domain değişmedi; image adı TR/EN/PL. HACS ve My HA setup bağlantıları, Türkçe/İngilizce README, manuel paket ve güncelleme açıklamaları.
+- Yeni menü ve otomatik kayıt çevrimdışı test edildi; canlı HA kurulum ve tarayıcı doğrulaması hâlâ gereklidir. Canlı robot konumu/yol izi veya haritadan hedef seçimi yoktur.
+
 ## 0.12.0 — Carvis V12 (23 Aralık 2026)
 
 ### V12 — Aktif harita ve dönüş

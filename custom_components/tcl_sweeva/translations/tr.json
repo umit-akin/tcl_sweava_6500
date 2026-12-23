@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "TCL Home hesabı",
+        "title": "TCL Sweeva 6500",
         "description": "TCL Home uygulamasında kullandığınız hesapla oturum açın.",
         "data": {
           "username": "E-posta",
@@ -134,6 +134,12 @@
       "odograph_right": {
         "name": "Sağ teker odometresi"
       }
+    },
+    "image": {
+      "map": {
+        "name": "Harita"
+      }
     }
-  }
+  },
+  "title": "TCL Sweeva 6500"
 }

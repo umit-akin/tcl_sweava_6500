@@ -178,6 +178,18 @@ class SweevaVacuum(SweevaEntity, StateVacuumEntity):
         })
 
     async def async_send_command(self, command: str, params=None, **kwargs) -> None:
+        if command == "carvis_map_render":
+            if params not in (None, {}):
+                raise ServiceValidationError("No map-render parameters are needed")
+            await self.coordinator.async_render_map()
+            self.async_write_ha_state()
+            return
+        if command == "carvis_map_probe":
+            if params not in (None, {}):
+                raise ServiceValidationError("No map-probe parameters are needed")
+            await self.coordinator.async_inspect_map()
+            self.async_write_ha_state()
+            return
         if command == "carvis_map_read":
             if params not in (None, {}):
                 raise ServiceValidationError("No map-read parameters are needed")
@@ -381,6 +393,9 @@ class SweevaVacuum(SweevaEntity, StateVacuumEntity):
         attrs["carvis_listener"] = {"status": self._listen_status, "count": self._listen_count, "last": self._listen_last}
         attrs["carvis_mqtt_status"] = self._mqtt_status
         attrs["carvis_map"] = self.coordinator.map_diagnostics
-        attrs["carvis_backend_version"] = "12"
+        attrs["carvis_map_probe"] = self.coordinator.map_probe_diagnostics
+        attrs["carvis_map_visual"] = self.coordinator.map_visual_diagnostics
+        attrs["carvis_map_image_entity"] = self.coordinator.map_image_entity_id
+        attrs["carvis_backend_version"] = "13"
         attrs["carvis_discovery"] = self._discovery
         return attrs

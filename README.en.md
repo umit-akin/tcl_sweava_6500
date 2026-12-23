@@ -1,40 +1,50 @@
-# Carvis V12 — TCL Sweeva 6500 for Home Assistant
+# TCL Sweeva 6500 — Carvis / Home Assistant
 
-[Turkish documentation](README.md) · [Installation (TR)](KURULUM.md) · [Changelog](CHANGELOG.md)
+**V13 · 0.13.0** | [Türkçe](README.md) | [Installation (TR)](KURULUM.md) | [Changelog](CHANGELOG.md)
 
-An unofficial adaptation of the MIT-licensed [iwanstudio/ha-tcl-sweeva](https://github.com/iwanstudio/ha-tcl-sweeva) integration, developed and physically tested with one TCL Sweeva 6500. No affiliation with TCL.
-
-**Core fix:** the original return-to-dock test used a placeholder map ID. V12 fetches the active map through the TCL Cloud current-map endpoint, reads the actual map ID and compact dock metadata, then invokes `chargeSwitch=1` with the correct ID. The developer confirmed successful docking after this change on their device. The robot itself plans the route; no navigation algorithm runs in Home Assistant.
+An independent Home Assistant custom integration for the TCL Sweeva 6500 using your own TCL Home cloud account. Based on [iwanstudio/ha-tcl-sweeva](https://github.com/iwanstudio/ha-tcl-sweeva).
 
 ## Install
 
-[Carvis_V12_Tam_Paket.zip](https://github.com/umit-akin/tcl_sweava_6500/blob/tcl-6500/downloads/Carvis_V12_Tam_Paket.zip) contains the full installable source package.
+[![HACS](https://img.shields.io/badge/HACS-TCL%20Sweeva%206500-41BDF5?style=for-the-badge&logo=homeassistant)](https://my.home-assistant.io/redirect/hacs_repository/?owner=umit-akin&repository=tcl_sweava_6500&category=integration)
 
-1. Back up the previous integration and copy the complete `custom_components/tcl_sweeva/` directory into your HA configuration's `custom_components/` directory.
-2. Copy `www/carvis-test-card.js` to `/config/www/`.
-3. Restart Home Assistant. Use Settings → Devices & services → Add integration → TCL Sweeva, with your TCL Home credentials (or keep your existing config entry).
-4. Register `/local/carvis-test-card.js?v=12` as a JavaScript module in dashboard resources and refresh your browser. The experimental gear injection detects the current compatible V12 vacuum. If it is not visible, add a manual card with your actual entity:
+[![Setup TCL Sweeva 6500](https://img.shields.io/badge/Setup-TCL%20Sweeva%206500-15968a?style=for-the-badge&logo=homeassistant)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tcl_sweeva)
+
+1. Back up your HA configuration. Target: Home Assistant 2025.1 or later.
+2. With HACS installed, open the HACS link or add `https://github.com/umit-akin/tcl_sweava_6500` as a custom repository (Integration), then download. Alternatively download [TCL_Sweeva_6500_V13_Tam_Paket.zip](https://github.com/umit-akin/tcl_sweava_6500/raw/refs/heads/main/downloads/TCL_Sweeva_6500_V13_Tam_Paket.zip), extract and copy the entire `custom_components/tcl_sweeva` directory into HA's `/config/custom_components/`.
+3. Upgrading? Keep the same existing configuration entry and entities. Remove any old `/local/carvis-test-card.js` Lovelace resource and old Carvis frontend YAML module registration. Do not install both upstream and this fork under the same domain.
+4. Restart Home Assistant, hard-refresh your browser and use **Setup TCL Sweeva 6500** (new installations only). Alternatively Settings → Devices & services → Add integration → **TCL Sweeva 6500**. Enter your existing TCL Home credentials in HA.
+5. Open the robot's More Info dialog. Map pin toggles the map, gear opens the grouped menu. Select Refresh map to request a read-only rendering. The frontend bundle is registered automatically. No separate `www` copy is required.
+
+If the More Info injection does not work with your HA version, use a standalone dashboard card:
 
 ```yaml
 type: custom:carvis-test-card
-entity: vacuum.example_sweeva
+entity: vacuum.your_robot
 ```
 
-5. Open the panel and choose **Haritayı sorgula** (Read map). Confirm an active map ID before testing the normal return-to-dock control.
+For a map-only card use `type: custom:carvis-map-card`. Replace the example entity ID. If automatic JS loading fails, add a dashboard JavaScript module resource `/tcl_sweeva/static/carvis-test-card.js?v=0.13.0` and reload; remove any old resource first.
 
-HACS metadata is included, but a fresh HACS installation has not been tested. The JS resource must be installed separately. Do not install the upstream integration and this adaptation simultaneously; they share the same domain.
+## What is included
 
-## Features and limits
+- Normal vacuum start/pause/resume/stop/return-to-base and four suction levels.
+- AWS IoT service invocation with active map ID from TCL REST for new tasks and docking.
+- Whole-house, room, zone and spot cleaning plans; manually verified target parameters required.
+- Read-only active map: Base64/LZ4 decoding, original PNG drawing, raster room IDs, dock marker via millimetre-to-pixel conversion. Refresh on demand; no live robot pose or path.
+- Grouped menu: everyday use (cleaning mode, find robot), map/dock tools, developer diagnostics (command, Shadow, MQTT and discovery). Only one section expands under normal controls.
+- HA Image entity serves image bytes in memory via the HA image proxy. The bundled UI is Turkish; the integration includes TR/EN/PL translations.
+- Sensors, history, consumables and switches inherited from the base integration.
 
-- Native start, pause, resume, stop and return-to-dock controls; four fan settings.
-- Whole-home, room, zone and point plans; target IDs/coordinates must be verified. Individual physical tests for each target mode are not documented.
-- Current map and dock metadata; no rendered floor plan or live robot path yet.
-- Cloud-dependent (TCL + AWS), no local/offline control; EMQ service conversion is not implemented.
-- If the optional map lookup fails, the V11 compatibility path uses reported/manual map ID or, as last resort, the old tested value 1. This is not a reliable universal map ID. Inspect the command source and avoid sending unknown targets.
-- Python compilation, JS syntax and mocked service regression checks are included; the consolidated package and new generic frontend behavior require a real Home Assistant installation test.
+## Development & verification
 
-## Credits and security
+The initial return-to-base command worked with a fixed map ID but could lead to detours. V12 obtains the active map ID before commands; the developer confirmed docking on their own Sweeva 6500. The robot, rather than HA, chooses the route. V13-A investigated the map format and V13-B rendered the actual map, which the user confirmed. V13-C reorganizes the controls; the consolidated version adds packaging, setup naming and frontend auto-registration.
 
-Upstream: iwanstudio/ha-tcl-sweeva (MIT); TCL account flow derived from nemesa/ha-tcl-home-unofficial-integration (MIT). Sweeva 6500 adaptation and device verification: @umit-akin. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The consolidated build is checked offline; HACS installation and the revised menu inside a live Home Assistant browser still require end-to-end confirmation. Device support is not universal. Internet and TCL/AWS cloud services are required. EMQ (`cloudType=1`) is not supported by the new command path. If active map retrieval fails, historical fallback to reported ID or 1 is retained, not a guarantee of correctness. Verify actual target IDs and coordinates before movement. Room names, polygon selection, live robot pose/path, forbidden-zone editing and favorite launch are future work.
 
-Do not share credentials, tokens, diagnostic files or real floor plans. Manufacturer APK sources and app assets are not included. [Technical notes (Turkish)](docs/PROTOKOL.md) · [Map roadmap (Turkish)](docs/HARITA_YOL_HARITASI.md).
+[Protocol notes (TR)](docs/PROTOKOL.md) · [Test and privacy notes (TR)](docs/TEST_VE_GIZLILIK.md) · [Map roadmap (TR)](docs/HARITA_YOL_HARITASI.md)
+
+## License
+
+MIT. Based on **iwanstudio/ha-tcl-sweeva**, with TCL account-login attribution to **nemesa/ha-tcl-home-unofficial-integration**. 6500 adaptation and physical device testing: **@umit-akin**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Unofficial, not endorsed by TCL. No manufacturer APK, decompiled files, proprietary app animations, real home map, credentials, or real session traces are included. Do not share raw diagnostics publicly.
