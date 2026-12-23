@@ -1,0 +1,145 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TCL Sweeva 6500",
+        "description": "TCL Home uygulamasında kullandığınız hesapla oturum açın.",
+        "data": {
+          "username": "E-posta",
+          "password": "Parola"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Yeniden kimlik doğrulama",
+        "description": "{username} hesabının parolası reddedildi. Güncel parolayı girin.",
+        "data": {
+          "password": "Parola"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-posta veya parola geçersiz.",
+      "cannot_connect": "TCL bulutuna bağlanılamadı."
+    },
+    "abort": {
+      "no_devices": "Bu hesapta Sweeva robot süpürge bulunamadı.",
+      "already_configured": "Bu hesap zaten yapılandırılmış.",
+      "reauth_successful": "Kimlik doğrulama başarılı."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Seçenekler",
+        "data": {
+          "scan_interval": "Güncelleme aralığı (saniye, en az 15)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "suction": {
+        "name": "Emiş gücü",
+        "state": {
+          "quiet": "Sessiz",
+          "standard": "Standart",
+          "strong": "Güçlü",
+          "turbo": "Turbo"
+        }
+      },
+      "cleaning_mode": {
+        "name": "Temizlik modu",
+        "state": {
+          "auto": "Tüm ev",
+          "room": "Oda",
+          "zone": "Bölge",
+          "point": "Noktasal"
+        }
+      }
+    },
+    "switch": {
+      "button_light": {
+        "name": "Düğme ışığı"
+      }
+    },
+    "button": {
+      "locate": {
+        "name": "Robotu bul"
+      },
+      "reset_main_brush": {
+        "name": "Ana fırça sayacını sıfırla"
+      },
+      "reset_side_brush": {
+        "name": "Yan fırça sayacını sıfırla"
+      },
+      "reset_filter": {
+        "name": "Filtre sayacını sıfırla"
+      }
+    },
+    "sensor": {
+      "last_clean_start": {
+        "name": "Son temizliğin başlangıcı"
+      },
+      "last_clean_duration": {
+        "name": "Son temizlik süresi"
+      },
+      "last_clean_mode": {
+        "name": "Son temizlik modu",
+        "state": {
+          "auto": "Tüm ev",
+          "zone": "Bölge",
+          "room": "Oda",
+          "point": "Noktasal",
+          "favorite_zone": "Favori bölge",
+          "favorite_room": "Favori oda",
+          "favorite_auto": "Favori tüm ev",
+          "unknown": "Bilinmiyor"
+        }
+      },
+      "last_clean_suction": {
+        "name": "Son temizlik emişi",
+        "state": {
+          "quiet": "Sessiz",
+          "standard": "Standart",
+          "strong": "Güçlü",
+          "turbo": "Turbo",
+          "unknown": "Bilinmiyor"
+        }
+      },
+      "clean_count": {
+        "name": "Temizlik sayısı"
+      },
+      "total_clean_time": {
+        "name": "Toplam temizlik süresi"
+      },
+      "main_brush_left": {
+        "name": "Ana fırça kalan süre"
+      },
+      "side_brush_left": {
+        "name": "Yan fırça kalan süre"
+      },
+      "filter_left": {
+        "name": "Filtre kalan süre"
+      },
+      "error": {
+        "name": "Hata"
+      },
+      "warning": {
+        "name": "Uyarı"
+      },
+      "odograph_left": {
+        "name": "Sol teker odometresi"
+      },
+      "odograph_right": {
+        "name": "Sağ teker odometresi"
+      }
+    },
+    "image": {
+      "map": {
+        "name": "Harita"
+      }
+    }
+  },
+  "title": "TCL Sweeva 6500"
+}
