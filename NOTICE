@@ -1,0 +1,9 @@
+TCL Sweeva for Home Assistant
+Copyright (c) 2026 iwanstudio
+
+The TCL Home cloud login flow is adapted from
+nemesa/ha-tcl-home-unofficial-integration
+(https://github.com/nemesa/ha-tcl-home-unofficial-integration), MIT License.
+
+Sweeva 6500 adaptation (Carvis V12): @umit-akin.
+Upstream base: iwanstudio/ha-tcl-sweeva, commit e5170e7e8e385c374ae33a85c0e06392c415b291 (2026-12-02).

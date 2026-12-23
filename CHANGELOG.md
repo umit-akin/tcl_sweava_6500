@@ -1,0 +1,45 @@
+# Değişiklikler
+
+## 0.12.0 — Carvis V12 (23 Aralık 2026)
+
+### V12 — Aktif harita ve dönüş
+- TCL mevcut harita API'si: `GET /v3/thing/current-map/get?device_id=...`.
+- `mapId` ve ayrı `mapID` alanlarını ayırt etme; görünür harita için APK'nın en az 16 karakter veri koşulunu uygulama.
+- Yeni Başlat ve İstasyona dön öncesinde aktif harita sorgusu; mevcut çalışan servis paketi korunarak dinamik mapId.
+- Salt okunur `carvis_map_read` komutu; istasyon X/Y, yön, çözünürlük, boyut, kayıt sayıları, son sorgu ve komut kaynağı.
+- GET reddi/eksik harita halinde önceki sürüme uyumlu geri dönüş; isteğe bağlı okumanın başarısız olması normal durum sorgusunu durdurmaz.
+- Aktif haritayla çelişen manuel temizlik kimliğini reddetme.
+- Harita okuması devam ederken daha yeni bir durdurma/duraklatma/dönüş komutu gelirse bekleyen hareketin tekrar kontrol edilmesi.
+- Geliştiricinin gerçek Sweeva 6500'ünde farklı aktif harita kimliği başarıyla bulundu ve dönüşün doğru çalıştığı bildirildi.
+
+### V11 — Temizlik modu ve temel kontroller
+- Yeni görev `houseClean`, `regionClean`, `pointClean` servisleriyle başlatılır.
+- Tüm ev, oda, bölge, nokta planı seçimi panelde ve HA select varlığında.
+- Duraklat/devam/sonlandır için `cleanSwitch` değerleri 0/1/2. Noktasal devamda nokta servisinin yeniden çağrılması.
+- Dönüşte duraklatma `chargeSwitch=0`; cihazın açık currentStatus değerleri stale pauseSwitch'e göre öncelikli.
+- Dört emiş seviyesi, son temizlik modu eşlemeleri ve ek shadow alanları.
+- Gerçek robotta genel kontrol davranışının çalıştığı bildirildi; her hedef türü için ayrı fiziksel test sonucu kayıtlı değildir.
+
+### V10 — Varsayılan şarj düğmesi
+- V9'da çalışan dönüş paketini HA `vacuum.return_to_base` eylemine bağlama.
+- Normal istasyon simgesinin test paneline ihtiyaç duymadan çalışması.
+
+### V9 — APK AWS servis testi
+- `chargeSwitch=1` servis çağrısı, mapId alanı, Android mesaj kimliği ve AWS servis topic'i.
+- İlk manuel harita ID testiyle robotun istasyona dönüşü fiziksel olarak görüldü; bu aşamada harita kimliği sabit 1 olarak kullanıldı.
+
+### Önceki teşhis çalışmaları
+- Shadow alanları, `reported` ve `desired` ayrımı, 120 saniyelik değişim kaydı.
+- AWS MQTT salt okunur probe ve TCL uç nokta envanteri.
+- Uygulama servis/mode sabitleri ile mesaj kimliği biçiminin karşılaştırılması.
+- Test panelinin standart vacuum ayrıntılarındaki dişli düğmesine bağlanması.
+
+### GitHub tam paket düzenlemesi
+- 0.12.0 manifesti, kurulum başlangıç dosyası, lisans/NOTICE, HACS metadata ve upstream MIT lisanslı entegrasyon kaynakları birleştirildi; V11/V12 güncel modülleri üstlerine uygulandı.
+- Üç dil çevirisi yeni mode/fan seçenekleriyle eşlendi; Türkçe eklendi.
+- JS'nin geliştiriciye özel sabit entity ID'si kaldırıldı. Açık V12 cihazından belirlenir; otomatik algılama olmazsa manuel kart kullanılır.
+- Normal HA "Robotu bul" metodu mevcut Locate düğmesinin `findRobot=1` yoluna bağlandı; fiziksel test yeniden gereklidir.
+- Raw shadow ve cihaz ID debug mesajları kaldırıldı; geliştirici test komutunun backend parametreleri mevcut JS sayısal allowlist'i ile sınırlandı. Ham teşhis kayıtları isteğe bağlı olarak hâlâ yerel dosyada oluşturulabilir.
+- Kaynak pakete üretici APK kodu, APK animasyonları, gerçek cihaz ID, harita örneği veya oturum verisi konulmadı.
+- Kurulum, protokol, test ve harita gelecek planı için belgeler eklendi.
+- Tam arşiv derleme, sözdizimi, metadata ve çevrimdışı sahte servis testlerinden geçirildi. Paketleme sonrası canlı HA kurulumu ve yeni genel JS algılayıcısı gerçek tarayıcıda yeniden test edilmelidir.
