@@ -20,7 +20,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SweevaConfigEntry
-from .const import CleaningMode
+from .const import CONSUMABLE_LIFETIME_H, CleaningMode
 from .coordinator import SweevaCoordinator
 from .entity import SweevaEntity
 from .map_data import valid_map_id
@@ -62,6 +62,8 @@ class SweevaVacuum(SweevaEntity, StateVacuumEntity):
         | VacuumEntityFeature.STATE
     )
     _attr_fan_speed_list = FAN_SPEEDS
+    # Room names and label positions stay out of the recorder history.
+    _unrecorded_attributes = frozenset({"carvis_map_visual", "carvis_consumables"})
 
     def __init__(self, coordinator: SweevaCoordinator) -> None:
         super().__init__(coordinator, "vacuum")
@@ -182,6 +184,12 @@ class SweevaVacuum(SweevaEntity, StateVacuumEntity):
             if params not in (None, {}):
                 raise ServiceValidationError("No map-render parameters are needed")
             await self.coordinator.async_render_map()
+            self.async_write_ha_state()
+            return
+        if command == "carvis_room_names":
+            if not isinstance(params, dict) or set(params) != {"mapId", "names"}:
+                raise ServiceValidationError("mapId and names are required")
+            await self.coordinator.async_set_room_names(params["mapId"], params["names"])
             self.async_write_ha_state()
             return
         if command == "carvis_map_probe":
@@ -396,6 +404,10 @@ class SweevaVacuum(SweevaEntity, StateVacuumEntity):
         attrs["carvis_map_probe"] = self.coordinator.map_probe_diagnostics
         attrs["carvis_map_visual"] = self.coordinator.map_visual_diagnostics
         attrs["carvis_map_image_entity"] = self.coordinator.map_image_entity_id
-        attrs["carvis_backend_version"] = "13"
+        attrs["carvis_consumables"] = {
+            part: round(min(100, max(0, self.coordinator.history.remaining_hours(part) / hours * 100)))
+            for part, hours in CONSUMABLE_LIFETIME_H.items()
+        }
+        attrs["carvis_backend_version"] = "14"
         attrs["carvis_discovery"] = self._discovery
         return attrs

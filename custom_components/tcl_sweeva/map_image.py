@@ -6,6 +6,7 @@ import math
 import struct
 import zlib
 from collections import Counter
+from itertools import groupby
 
 from .map_data import summarize_current_map
 from .map_probe import MAX_OUTPUT, decode_base64_map, decode_lz4_block
@@ -51,7 +52,7 @@ def _finite(value: object) -> bool:
     return type(value) in (int, float) and abs(value) <= 1e12 and math.isfinite(value)
 
 
-def point_to_pixel(info: dict, point: list[int]) -> tuple[int, int] | None:
+def world_to_raster(info: dict, point: list[int]) -> tuple[float, float] | None:
     """APK world millimetres -> top-left raster, scale=1, display origin=(0,0)."""
     if not isinstance(point, (list, tuple)) or len(point) < 2 or not all(_finite(v) for v in point[:2]):
         return None
@@ -64,7 +65,16 @@ def point_to_pixel(info: dict, point: list[int]) -> tuple[int, int] | None:
     # Only accept positions on the raster or exactly on its outer boundary.
     if not (0 <= x <= w and 0 <= y <= h):
         return None
-    return min(w - 1, math.floor(x + 0.5)), min(h - 1, math.floor(y + 0.5))
+    return x, y
+
+
+def point_to_pixel(info: dict, point: list[int]) -> tuple[int, int] | None:
+    """Nearest raster pixel of a world position."""
+    position = world_to_raster(info, point)
+    if position is None:
+        return None
+    x, y = position
+    return min(info["width"] - 1, math.floor(x + 0.5)), min(info["height"] - 1, math.floor(y + 0.5))
 
 
 def top_down_grid(grid: bytes, w: int, h: int) -> bytearray:
@@ -126,12 +136,36 @@ def encode_png(w: int, h: int, pixels: bytearray) -> bytes:
             _chunk(b"IEND", b""))
 
 
+def room_shapes(pixels: bytes | bytearray, w: int, h: int) -> dict[int, dict]:
+    """Per room: pixel area, centroid, and a relative label point inside the room."""
+    runs: dict[int, list[tuple[int, int, int]]] = {}
+    for y in range(h):
+        x = 0
+        for value, group in groupby(pixels[y*w:(y+1)*w]):
+            length = sum(1 for _ in group)
+            if 1 <= value <= 64:
+                runs.setdefault(value, []).append((y, x, length))
+            x += length
+    shapes = {}
+    for room_id, items in runs.items():
+        area = sum(n for _, _, n in items)
+        cy = sum(y * n for y, _, n in items) / area
+        cx = sum((x + (n-1)/2) * n for _, x, n in items) / area
+        # The centroid of an L-shaped room can be outside it: use its nearest run.
+        y, x, n = min(items, key=lambda r: (r[0]-cy)**2 + (max(r[1]-cx, 0, cx-(r[1]+r[2]-1)))**2)
+        px = cx if x <= cx <= x+n-1 else x + (n-1)/2
+        shapes[room_id] = {"area": area, "center": (cx + 0.5, cy + 0.5),
+                           "label": [round((px+0.5)/w, 4), round((y+0.5)/h, 4)]}
+    return shapes
+
+
 def render_current_map(data: object) -> tuple[bytes, dict]:
-    """Return a private PNG in memory and a small geometry-free summary."""
+    """Return a private PNG in memory and a summary with one label point per room."""
     info, raw_map, grid = decode_current_map(data)
     w, h = info["width"], info["height"]
     counts = Counter(grid)
     pixels = top_down_grid(grid, w, h)
+    shapes = room_shapes(pixels, w, h)  # before the dock mark covers pixels
     dock_status = "not_found"
     if raw_map.get("chargeHandleState") == "find":
         xy = point_to_pixel(info, info.get("chargeHandlePos"))
@@ -140,7 +174,7 @@ def render_current_map(data: object) -> tuple[bytes, dict]:
         else:
             _draw_dock(pixels, w, h, xy)
             dock_status = "drawn"
-    rooms = [{"id": i, "color": "#%02x%02x%02x" % room_color(i)} for i in range(1, 65) if counts[i]]
+    rooms = [{"id": i, "color": "#%02x%02x%02x" % room_color(i), "label": shapes[i]["label"]} for i in range(1, 65) if counts[i]]
     result = {
         "status": "ok", "mapId": info["mapId"], "width": w, "height": h,
         "resolution": info.get("resolution"), "rooms": rooms,

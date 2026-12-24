@@ -97,6 +97,43 @@ def _profile(data: bytes, pixels: int | None) -> dict:
     }
 
 
+def _type_name(value: object, depth: int = 0) -> str:
+    if isinstance(value, list) and depth < 3:
+        return "list<%s>" % "|".join(sorted({_type_name(v, depth + 1) for v in value[:200]}))
+    return type(value).__name__
+
+
+def describe_records(value: object) -> dict:
+    """Describe area records by field name and type. No names or coordinates."""
+    if not isinstance(value, list):
+        return {"type": type(value).__name__}
+    records = [r for r in value[:200] if isinstance(r, dict)]
+    fields: dict[str, dict] = {}
+    for record in records:
+        for key, item in record.items():
+            # Unexpected keys could themselves be user text; never echo those.
+            key = key if isinstance(key, str) and key.isascii() and key.isidentifier() and len(key) <= 40 else "<other>"
+            if key not in fields and len(fields) >= 40:
+                continue
+            field = fields.setdefault(key, {"types": set(), "filled": 0})
+            field["types"].add(_type_name(item))
+            field["filled"] += item not in (None, "", [], {})
+    return {
+        "count": len(value),
+        "ids": [r["id"] for r in records if type(r.get("id")) is int][:64],
+        "fields": {k: {"types": sorted(f["types"]), "filled": f["filled"]} for k, f in fields.items()},
+    }
+
+
+def describe_path(value: object) -> dict:
+    """Describe the reported path format without positions."""
+    result = {"type": _type_name(value)}
+    if isinstance(value, list):
+        result["count"] = len(value)
+        result["point_sizes"] = sorted({len(p) for p in value if isinstance(p, (list, dict))})[:10]
+    return result
+
+
 def inspect_map_payload(data: object) -> dict:
     """Return size and aggregate statistics without exposing geometry or raw bytes."""
     meta = summarize_current_map(data)
@@ -117,6 +154,8 @@ def inspect_map_payload(data: object) -> dict:
         "base64_decoded_bytes": len(raw),
         "pathId": sweep_map.get("pathId") if type(sweep_map.get("pathId")) is int else None,
         "pathSize": sweep_map.get("PathSize") if type(sweep_map.get("PathSize")) is int else None,
+        "area_records": {k: describe_records(sweep_map.get(k)) for k in ("area", "autoAreaValue")},
+        "path_record": describe_path(sweep_map.get("posArray")),
         "candidates": [],
     }
     if raw.startswith(b"\x04\x22\x4d\x18"):
@@ -132,6 +171,8 @@ def inspect_map_payload(data: object) -> dict:
         pass
     else:
         result["candidates"].append({"format": "lz4_raw_block", **_profile(decoded, pixels)})
+        if len(decoded) == pixels:
+            result["raster_room_ids"] = sorted(v for v in set(decoded) if 1 <= v <= 64)
     # Common optional little-endian uncompressed-size prefix. Try only with
     # a plausible explicit bounded size, verify exact length after decode.
     if len(raw) > 4:

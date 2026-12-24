@@ -1,4 +1,65 @@
-// V13-B: original, read-only active-map viewer. HA handles image authorization.
+// Original drawings for the Sweeva 6500, its station and its consumables. No TCL artwork or logo.
+const CARVIS_ART=(()=>{
+  const pleats=Array.from({length:15},(_,i)=>`<path d="M20 ${17+i*4.6}h40" stroke="#c3ccd3" stroke-width="1.5"/>`).join('');
+  const arm=a=>`<g transform="rotate(${a})"><path d="M-3 0L-4.5-19h9L3 0Z" fill="#2b3036"/><path d="M-4.5-19L-7-37M-2-19L-3-39M1-19V-39.5M3.5-19L5-38.5M4.5-19L8-36" stroke="#59626b" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  const blades=[0,1,2,3].map(i=>`<path d="M${17+i*22} 27l19 4v7l-19-4Z" fill="#3b4249"/><path d="M${17+i*22} 53l19-4v-7l-19 4Z" fill="#30363c"/>`).join('');
+  // Top view, front facing up; drawn in a 100 x 100 box around 0,0.
+  const robot=`<defs>
+      <radialGradient id="rb" cx=".36" cy=".26" r=".9"><stop offset="0" stop-color="#5a6067"/><stop offset=".5" stop-color="#33383d"/><stop offset="1" stop-color="#1b1e21"/></radialGradient>
+      <radialGradient id="rt" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#666d74"/><stop offset="1" stop-color="#25292d"/></radialGradient>
+    </defs>
+    <g class="brush" transform="translate(31 -33)"><g class="spin"><path d="M0 0V-19M0 0L16.5 9.5M0 0L-16.5 9.5" stroke="#8b949c" stroke-width="2.6" stroke-linecap="round"/></g></g>
+    <circle r="47" fill="#101214"/><circle r="44.5" fill="url(#rb)"/>
+    <path d="M-43-13A45 45 0 0 1 43-13" fill="none" stroke="#6d757d" stroke-width="2" stroke-linecap="round"/>
+    <circle r="40" fill="none" stroke="#fff" stroke-opacity=".08"/>
+    <circle cy="-4" r="17.5" fill="#0d0f11"/><circle cy="-4" r="15" fill="url(#rt)"/><circle cy="-4" r="10.5" fill="none" stroke="#fff" stroke-opacity=".13"/>
+    <rect x="-12" y="21" width="24" height="12" rx="6" fill="#08090a"/>
+    <g fill="none" stroke="#5cb8ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 25.2a3 3 0 1 0 4 0M-6 23.8v3.2"/><path d="M3 27.2l3-2.7 3 2.7M4 26.8v3.2h4v-3.2"/></g>`;
+  // Station seen from above; the ramp faces down.
+  const dock=`<path d="M-24 12h48l5 30a5 5 0 0 1-5 5h-48a5 5 0 0 1-5-5Z" fill="#565e66"/><path d="M-16 25h32M-17 33h34" stroke="#7d868e" stroke-width="2" stroke-linecap="round"/>
+    <rect x="-33" y="-45" width="66" height="62" rx="17" fill="#15181b"/><rect x="-28" y="-41" width="56" height="50" rx="14" fill="#30353a"/>
+    <path d="M4-31l-13 18h9l-4 14 14-19h-9Z" fill="#3ddc97"/>`;
+  const hero=`<svg viewBox="0 0 176 150" role="img" aria-label="Robot süpürge ve şarj istasyonu">
+    <defs>
+      <linearGradient id="ha" x2="1"><stop offset="0" stop-color="#24282c"/><stop offset=".55" stop-color="#41474d"/><stop offset="1" stop-color="#1c1f22"/></linearGradient>
+      <linearGradient id="hb" y2="1"><stop offset="0" stop-color="#5d646b"/><stop offset="1" stop-color="#363b40"/></linearGradient>
+      <radialGradient id="hc" cx=".35" cy=".2" r="1"><stop offset="0" stop-color="#626970"/><stop offset=".6" stop-color="#34393e"/><stop offset="1" stop-color="#1d2023"/></radialGradient>
+    </defs>
+    <ellipse cx="88" cy="137" rx="80" ry="10" fill="#0b1a26" opacity=".14"/>
+    <path d="M17 24h66l-3 108a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5Z" fill="url(#ha)"/>
+    <path d="M14 21q0-13 15-13h42q15 0 15 13v2q0 5-7 5H21q-7 0-7-5Z" fill="url(#hb)"/>
+    <path d="M19 74h62" stroke="#0e1012" stroke-width="1.5"/><path d="M37 96h43l-1 37H37Z" fill="#0c0e10"/>
+    <rect class="led" x="40" y="66" width="20" height="3" rx="1.5"/>
+    <g class="unit"><path d="M58 113v9c0 11 24 19 53 19s53-8 53-19v-9Z" fill="#121416"/>
+      <ellipse cx="111" cy="112" rx="53" ry="20" fill="#0f1113"/><ellipse cx="111" cy="110.5" rx="51" ry="18.5" fill="url(#hc)"/>
+      <path d="M68 124v7M154 124v7" stroke="#3d444a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M93 98v7c0 4 8 7 18 7s18-3 18-7v-7Z" fill="#17191c"/><ellipse cx="111" cy="98" rx="18" ry="6.5" fill="#4b5259"/>
+      <ellipse class="eye" cx="111" cy="120.5" rx="9" ry="2.6"/></g></svg>`;
+  return {robot,dock,hero,
+    main:`<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M4 40l7-7h98l7 7-7 7H11Z" fill="#15181b"/><rect x="12" y="29" width="96" height="22" rx="9" fill="#23282c"/>${blades}<path d="M15 32Q60 52 105 32M15 48Q60 28 105 48" fill="none" stroke="#6b757e" stroke-width="2" stroke-dasharray="1.5 2.5"/></svg>`,
+    side:`<svg viewBox="-44 -44 88 80" aria-hidden="true">${[0,120,240].map(arm).join('')}<circle r="8.5" fill="#15181b"/><circle r="4" fill="#525b64"/></svg>`,
+    filter:`<svg viewBox="0 0 80 100" aria-hidden="true"><path d="M33 9V4h14v5" fill="none" stroke="#b4bec6" stroke-width="3"/><rect x="13" y="9" width="54" height="83" rx="4" fill="#dfe5e9" stroke="#aeb9c1" stroke-width="1.5"/><rect x="18" y="14" width="44" height="73" fill="#fbfcfd"/>${pleats}</svg>`};
+})();
+const CARVIS_STATES={cleaning:'Temizliyor',returning:'İstasyona dönüyor',docked:'İstasyonda',paused:'Duraklatıldı',idle:'Bekliyor',error:'Hata var'};
+const CARVIS_PARTS=[['main','Ana fırça'],['side','Yan fırça'],['filter','Filtre']];
+
+// Distances along the path, so drawing and the robot position always agree.
+function carvisTrack(points){
+  const at=[0];
+  for(let i=1;i<points.length;i++)at.push(at[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+  return {points,at,length:at[at.length-1]||0};
+}
+function carvisPosition(track,distance){
+  const {points,at}=track;
+  if(points.length<2)return {x:points[0][0],y:points[0][1],heading:0};
+  let low=1,high=points.length-1;
+  while(low<high){const mid=(low+high)>>1;if(at[mid]<distance)low=mid+1;else high=mid;}
+  const [ax,ay]=points[low-1],[bx,by]=points[low],step=at[low]-at[low-1];
+  const t=step?Math.max(0,Math.min(1,(distance-at[low-1])/step)):1;
+  return {x:ax+(bx-ax)*t,y:ay+(by-ay)*t,heading:Math.atan2(by-ay,bx-ax)*180/Math.PI+90};
+}
+
+// Active-map viewer: vector plan and path, with the PNG image entity as fallback.
 class CarvisMapCard extends HTMLElement {
   setConfig(config) {
     if (typeof config.entity !== 'string' || !config.entity.startsWith('vacuum.')) throw Error('Bir vacuum entity gerekli');
@@ -11,13 +72,51 @@ class CarvisMapCard extends HTMLElement {
         :host{display:block;min-width:0}
         ha-card{display:block;overflow:hidden;color:var(--primary-text-color);padding:16px;box-sizing:border-box}
         ha-card.embedded{padding:2px 0 8px;background:none;border:0;box-shadow:none}
-        ha-card.embedded img{max-height:380px}
         .top,.meta{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
         h3{font-family:inherit;line-height:1.3;font-size:17px;font-weight:600;margin:0}
         button{appearance:none;border:0;border-radius:9px;padding:10px 14px;background:var(--primary-color,#168a84);color:var(--text-primary-color,#fff);font:inherit;font-weight:600;cursor:pointer}
         button:disabled{opacity:.5;cursor:default}
         .map{display:grid;place-items:center;min-height:170px;margin:13px 0 10px;border:1px solid var(--divider-color);border-radius:12px;background:var(--secondary-background-color);overflow:hidden}
-        img{width:100%;max-height:460px;object-fit:contain;image-rendering:pixelated;display:block}
+        .stage{position:relative;max-width:100%}
+        img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
+        #plan{display:block;width:100%;height:100%;overflow:visible}
+        #plan .wall{fill:#34424f;stroke:#34424f;stroke-width:.55;stroke-linejoin:round}
+        #plan .floor{fill:#dbe2e8;stroke:#dbe2e8}
+        #plan .room{stroke-width:1;stroke-linejoin:round}
+        #plan .swath,#plan .line{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+        #plan .swath{stroke-opacity:.38}
+        #plan .line{stroke-opacity:.95}
+        .spin{animation:carvis-spin .7s linear infinite;animation-play-state:paused}
+        .moving .spin{animation-play-state:running}
+        @keyframes carvis-spin{to{transform:rotate(360deg)}}
+        .hero{display:flex;align-items:center;gap:16px;margin-top:12px}
+        .hero svg{width:128px;flex:none}
+        .hero .led{fill:#e9f3ff}
+        .hero .eye{fill:#46525d}
+        .hero.docked .led{fill:#3ddc97}
+        .hero.moving .eye{fill:#5cb8ff}
+        .hero.error .eye,.hero.error .led{fill:#ff6b5e}
+        .hero.moving .unit{animation:carvis-roam 3.2s ease-in-out infinite}
+        @keyframes carvis-roam{50%{transform:translateX(9px)}}
+        #state{font-size:18px;font-weight:600}
+        .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+        .part{border:1px solid var(--divider-color);border-radius:12px;padding:10px 8px;text-align:center;font-size:12px;line-height:1.5}
+        .part svg{height:52px;max-width:100%}
+        .part b{display:block;font-size:15px}
+        .bar{height:5px;border-radius:3px;background:var(--divider-color);overflow:hidden;margin-top:6px}
+        .bar i{display:block;height:100%;background:#2fa37c}
+        .part.low .bar i{background:#d9822b}
+        .part.worn .bar i{background:#d64545}
+        @media (prefers-reduced-motion:reduce){.spin,.hero.moving .unit{animation:none}}
+        .labels{position:absolute;inset:0;pointer-events:none}
+        .label{position:absolute;transform:translate(-50%,-50%);max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border-radius:7px;background:#ffffffd9;color:#1d2b36;font-size:12px;font-weight:600;line-height:1.45}
+        .label.unnamed{opacity:.75;font-weight:400}
+        .editor{margin-top:12px;display:grid;gap:8px}
+        .editor label{display:grid;grid-template-columns:11px 44px 1fr;gap:8px;align-items:center;font-size:13px}
+        .editor input{min-width:0;font:inherit;color:var(--primary-text-color);background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:8px}
+        .actions{display:flex;gap:8px;flex-wrap:wrap}
+        button.plain{background:var(--secondary-background-color);color:var(--primary-text-color)}
+        #edit{margin-top:10px}
         .placeholder{padding:24px;text-align:center;color:var(--secondary-text-color);font-size:13px;line-height:1.5}
         [hidden]{display:none!important}
         .meta{font-size:12px;color:var(--secondary-text-color);line-height:1.6}
@@ -27,20 +126,219 @@ class CarvisMapCard extends HTMLElement {
         #status{font-size:13px;margin:9px 0 0;min-height:1em;line-height:1.4;color:var(--secondary-text-color);overflow-wrap:anywhere}
       </style>
       <ha-card class="${config.embedded?'embedded':''}">
-        <div class="top"><h3>Carvis haritası</h3><button id="refresh" type="button">Haritayı yenile</button></div>
+        <div class="top"><h3>Carvis haritası</h3><div class="actions"><button id="replay" type="button" class="plain" hidden>Rotayı oynat</button><button id="refresh" type="button">Haritayı yenile</button></div></div>
+        <div id="hero" class="hero">${CARVIS_ART.hero}<div><div id="state"></div><div id="battery" class="meta"></div></div></div>
         <div id="status" role="status">Harita henüz okunmadı.</div>
-        <div class="map"><img id="picture" alt="Carvis aktif kat haritası ve tespit edilen şarj istasyonu" hidden><div id="placeholder" class="placeholder">Haritayı yenile düğmesiyle mevcut haritayı oku.</div></div>
+        <div class="map"><div id="stage" class="stage" hidden><img id="picture" alt="Carvis aktif kat haritası ve tespit edilen şarj istasyonu" hidden><svg id="plan" role="img" aria-label="Kat haritası, robot ve temizlik rotası" style="display:none"></svg><div id="labels" class="labels"></div></div><div id="placeholder" class="placeholder">Haritayı yenile düğmesiyle mevcut haritayı oku.</div></div>
         <div class="meta"><span id="dimensions"></span><span id="updated"></span></div>
         <div id="rooms" class="rooms"></div>
+        <button id="edit" type="button" class="plain" hidden>Oda adlarını düzenle</button>
+        <form id="editor" class="editor" hidden>
+          <div id="fields" class="editor"></div>
+          <div class="actions"><button id="save" type="submit">Kaydet</button><button id="cancel" type="button" class="plain">Vazgeç</button></div>
+          <div id="editStatus" class="meta" role="status"></div>
+        </form>
         <div id="dock" class="meta"></div>
+        <div id="parts" class="parts">${CARVIS_PARTS.map(([key,label])=>`<div class="part" id="part-${key}" hidden>${CARVIS_ART[key]}<div>${label}</div><b id="left-${key}"></b><div class="bar"><i id="bar-${key}"></i></div></div>`).join('')}</div>
       </ha-card>`;
     this.q=id=>this.shadowRoot.getElementById(id);
     this.q('refresh').onclick=()=>this.refresh();
-    this.q('picture').onload=()=>{if(!this._imageSrc)return;this.q('picture').hidden=false;this.q('placeholder').hidden=true;};
-    this.q('picture').onerror=()=>{if(!this._imageSrc)return;this.q('picture').hidden=true;this.q('placeholder').hidden=false;this.q('placeholder').textContent='Harita görseli alınamadı. Image varlığını kontrol edin ve yeniden deneyin.';};
+    this.q('picture').onload=()=>{if(!this._imageSrc)return;this.showPicture(true);};
+    this.q('picture').onerror=()=>{if(!this._imageSrc)return;this.showPicture(false);this.q('placeholder').textContent='Harita görseli alınamadı. Image varlığını kontrol edin ve yeniden deneyin.';};
+    this._drop?.();
+    this._scene=this._path=this._track=this._readAt=null;
+    this.q('replay').onclick=()=>this.replay();
+    this._edit=null;
+    this.q('edit').onclick=()=>this.startEdit();
+    this.q('cancel').onclick=()=>this.closeEdit();
+    this.q('editor').onsubmit=event=>{event.preventDefault();this.saveNames();};
     this.update();
   }
   set hass(value){this._hass=value;this.update();}
+  showPicture(visible){
+    this.q('picture').hidden=!visible||!!this._scene;
+    this.q('stage').hidden=!visible&&!this._scene;
+    this.q('placeholder').hidden=visible||!!this._scene;
+  }
+  connectedCallback(){if(this.q)this.update();}
+  disconnectedCallback(){this._drop?.();cancelAnimationFrame(this._frame);this._run=null;}
+  // Geometry arrives over a subscription, so it is never stored in entity states.
+  subscribe(key){
+    const connection=this._hass?.connection;
+    if(!connection?.subscribeMessage||!this.isConnected)return;
+    // A reloaded integration starts without a map; the old subscription stays silent then.
+    const stale=this._scene&&this._hass.states[this.config.entity]?.attributes?.carvis_map_visual?.status==='not_read';
+    if(this._drop&&!stale&&(!key||key===this._scene?.key))return;
+    if(this._tried&&Date.now()-this._tried<5000)return;
+    this._tried=Date.now();
+    this._drop?.();
+    let open=true,stop=null;
+    this._drop=()=>{open=false;this._drop=null;stop?.();};
+    connection.subscribeMessage(message=>{if(open)this.receive(message);},{type:'tcl_sweeva/map/subscribe',entity_id:this.config.entity})
+      .then(unsubscribe=>{stop=()=>Promise.resolve(unsubscribe()).catch(()=>{});if(!open)stop();})
+      .catch(()=>{if(open)this._drop=null;});
+  }
+  // An update leaves out a plan the card already has and sends only the new path points.
+  receive({key,scene,path,live,read_at:readAt}){
+    const old=this._scene,before=this._track,known=path?.from||0;
+    if((scene===undefined&&old?.key!==key)||known>(this._path?.points.length||0)){this._drop?.();return;}
+    if(scene===undefined)scene=old;
+    else{
+      this._scene=scene?{...scene,key}:null;
+      if(old&&!scene)this._imageSrc=undefined;  // update() then shows the image or the hint again
+      if(scene)this.drawPlan();
+    }
+    const all=known?this._path.points.slice(0,known).concat(path.points):path?.points||[];
+    this._path=path?{status:path.status,points:all}:null;this._live=live;this._readAt=readAt;
+    const points=scene&&path?.status==='ok'?all:[];
+    this._track=points.length?carvisTrack(points):null;
+    if(scene){
+      const d=points.length?'M'+points.map(p=>p.join(' ')).join('L'):'';
+      this._swath.setAttribute('d',d);this._line.setAttribute('d',d);
+      // Room or wall changes keep the motion; only a new coordinate frame or another path ends it.
+      const n=before?.points.length||0,sameFrame=JSON.stringify(old?.frame)===JSON.stringify(scene.frame);
+      const continues=sameFrame&&n>0&&points.length>=n&&before.points[n-1].join()===points[n-1].join();
+      if(continues&&points.length>n)this.travel(this._run?Math.min(this._at,before.length):before.length,9000);
+      else if(continues&&this._run)this.place(this._at);
+      else{cancelAnimationFrame(this._frame);this._run=null;this.place(this._track?.length||0);}
+    }
+    this.update();
+  }
+  drawPlan(){
+    const s=this._scene,plan=this.q('plan'),NS='http://www.w3.org/2000/svg';
+    const make=(name,attrs,parent=plan)=>{const el=document.createElementNS(NS,name);for(const k in attrs)el.setAttribute(k,attrs[k]);parent.append(el);return el;};
+    plan.replaceChildren();
+    plan.setAttribute('viewBox',s.view.join(' '));
+    const defs=make('defs',{});
+    const wood=make('pattern',{id:'wood',width:30,height:7,patternUnits:'userSpaceOnUse'},defs);
+    make('path',{d:'M0 0H30M0 3.5H30M8 0V3.5M23 3.5V7',stroke:'#fff','stroke-width':.2,'stroke-opacity':.32,fill:'none'},wood);
+    make('path',{class:'floor',d:s.floor,'fill-rule':'evenodd'});
+    for(const room of s.rooms)make('path',{class:'room',d:room.d,fill:room.color,stroke:room.color,'fill-rule':'evenodd'});
+    for(const room of s.rooms)make('path',{d:room.d,fill:'url(#wood)','fill-rule':'evenodd'});
+    // Real size when large enough: a 35 cm robot with a brush track of about 18 cm.
+    const metre=s.resolution>0?1/s.resolution:20,smallest=Math.max(s.view[2],s.view[3])*.06;
+    this._size=Math.max(.35*metre,smallest);
+    this._swath=make('path',{class:'swath','stroke-width':.18*metre});
+    this._line=make('path',{class:'line','stroke-width':Math.max(.35,smallest*.06)});
+    make('path',{class:'wall',d:s.walls,'fill-rule':'evenodd'});
+    if(s.dock){
+      const g=make('g',{transform:`translate(${s.dock.x} ${s.dock.y}) rotate(${s.dock.rotation}) scale(${this._size/100})`});
+      g.innerHTML=CARVIS_ART.dock;
+    }
+    this._robot=make('g',{});this._robot.innerHTML=CARVIS_ART.robot;
+  }
+  place(distance){
+    if(!this._scene)return;
+    this._at=distance;
+    const total=this._track?.length||0,dash=`${distance} ${total+1}`;
+    for(const el of [this._swath,this._line])el.setAttribute('stroke-dasharray',dash);
+    const dock=this._scene.dock,docked=this._hass?.states[this.config.entity]?.state==='docked'&&!this._run;
+    let spot=null;
+    if(docked&&dock){
+      const a=dock.rotation*Math.PI/180,step=this._size*.62;
+      spot={x:dock.x-Math.sin(a)*step,y:dock.y+Math.cos(a)*step,heading:dock.rotation+180};
+    }else if(!docked&&this._track)spot=carvisPosition(this._track,distance);
+    this._robot.style.display=spot?'':'none';
+    if(spot)this._robot.setAttribute('transform',`translate(${spot.x} ${spot.y}) rotate(${spot.heading}) scale(${this._size/100})`);
+  }
+  travel(from,duration,replay=false){
+    cancelAnimationFrame(this._frame);
+    const to=this._track.length;
+    if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches){this._run=null;this.place(to);return;}
+    const run=this._run={replay},start=performance.now();
+    const step=now=>{
+      if(this._run!==run||!this._track)return;
+      const t=Math.max(0,Math.min(1,(now-start)/duration));
+      if(t===1)this._run=null;
+      this.place(from+(this._track.length-from)*t);
+      if(t<1)this._frame=requestAnimationFrame(step);else this.update();
+    };
+    this._frame=requestAnimationFrame(step);
+  }
+  replay(){
+    if(!this._scene||!(this._track?.length>0))return;
+    this.travel(0,Math.max(5000,Math.min(25000,this._track.length*12)),true);this.update();
+  }
+  updateRobot(state){
+    const q=this.q,key=state?.state,moving=key==='cleaning'||key==='returning',battery=state?.attributes?.carvis_test_reported?.battery;
+    q('hero').className='hero '+(moving?'moving':key==='docked'||key==='error'?key:'');
+    q('state').textContent=CARVIS_STATES[key]||'Durum bilinmiyor';
+    q('battery').textContent=typeof battery==='number'?'Pil %'+battery:'';
+    const left=state?.attributes?.carvis_consumables;
+    for(const [part] of CARVIS_PARTS){
+      const value=left?.[part],known=typeof value==='number';
+      q('part-'+part).hidden=!known;
+      if(!known)continue;
+      q('part-'+part).className='part '+(value<=5?'worn':value<=20?'low':'');
+      q('left-'+part).textContent='%'+value;
+      q('bar-'+part).style.width=value+'%';
+    }
+  }
+  pathText(){
+    const path=this._path;
+    if(!this._scene||!path)return '';
+    if(path.status==='ok'){
+      const metres=Math.round((this._track?.length||0)*(this._scene.resolution||0));
+      return (this._live?'Rota izleniyor':'Son bildirilen rota')+(metres?' · yaklaşık '+metres+' m':'');
+    }
+    if(path.status==='empty')return 'TCL bu harita için rota göndermedi.';
+    if(path.status==='outside_map'||path.status==='unsupported_format')return 'Rota verisi haritayla eşleşmedi, çizilmedi.';
+    return '';
+  }
+  validRooms(){
+    const visual=this._hass?.states[this.config.entity]?.attributes?.carvis_map_visual;
+    if(visual?.status!=='ok'||!Array.isArray(visual.rooms))return [];
+    return visual.rooms.filter(r=>Number.isInteger(r?.id)&&r.id>=1&&r.id<=64&&/^#[0-9a-f]{6}$/i.test(r.color));
+  }
+  swatch(color){
+    const el=document.createElement('i');el.className='swatch';el.style.backgroundColor=color;return el;
+  }
+  // The saved name of a room whose position or size no longer matches; shown only for confirmation.
+  oldName(room){return typeof room.old_name==='string'?room.old_name:'';}
+  // Whether the numbers still mean the rooms the open form was filled for.
+  sameRooms(edit,visual,rooms){
+    if(edit.mapId!==visual.mapId||rooms.length!==edit.rooms.length)return false;
+    return rooms.every(room=>{
+      const old=edit.rooms.find(r=>r.id===room.id);
+      if(!old||(old.name||'')!==(room.name||'')||this.oldName(old)!==this.oldName(room))return false;
+      const [a,b]=[old.center,room.center];
+      return !Array.isArray(a)||!Array.isArray(b)||Math.hypot(a[0]-b[0],a[1]-b[1])<=1;
+    });
+  }
+  startEdit(){
+    const rooms=this.validRooms();
+    if(!rooms.length)return;
+    this._serviceError=null;
+    const inputs=new Map();
+    this.q('fields').replaceChildren();
+    for(const room of rooms){
+      const row=document.createElement('label'),id=document.createElement('span'),input=document.createElement('input');
+      id.textContent='ID '+room.id;
+      input.type='text';input.maxLength=40;input.placeholder='Örn. Salon';input.value=room.name||this.oldName(room);
+      row.append(this.swatch(room.color),id,input);this.q('fields').append(row);inputs.set(room.id,input);
+    }
+    this._edit={mapId:this._hass.states[this.config.entity].attributes.carvis_map_visual.mapId,rooms,inputs};
+    this.q('editStatus').textContent=(rooms.some(r=>this.oldName(r))?'Oda düzeni değişmiş. Eski adların doğru odada olduğunu kontrol edip kaydedin. ':'')+'Boş bırakılan odanın adı silinir.';
+    this.update();
+  }
+  closeEdit(){this._edit=null;this.update();}
+  async saveNames(){
+    const edit=this._edit;
+    if(!edit||this._saving||!this._hass)return;
+    const names={},seen=new Set();
+    for(const [id,input] of edit.inputs){
+      const name=input.value.trim().replace(/\s+/g,' '),key=name.toLocaleLowerCase('tr');
+      if(name&&seen.has(key)){this.q('editStatus').textContent='Aynı ad iki odaya verilemez: '+name;return;}
+      if(name)seen.add(key);
+      names[id]=name;
+    }
+    this._saving=true;this.q('save').disabled=true;this.q('editStatus').textContent='Kaydediliyor…';
+    try{
+      await this._hass.callService('vacuum','send_command',{entity_id:this.config.entity,command:'carvis_room_names',params:{mapId:edit.mapId,names}});
+      if(this._edit===edit)this._edit=null;
+    }catch(e){this.q('editStatus').textContent='Oda adları kaydedilemedi: '+(e.message||String(e));}
+    finally{this._saving=false;this.q('save').disabled=false;this.update();}
+  }
   getCardSize(){return 5;}
   async refresh(){
     if(this._busy||!this._hass)return;
@@ -54,6 +352,8 @@ class CarvisMapCard extends HTMLElement {
     if(!this.q||!this._hass)return;
     const q=this.q,s=this._hass.states[this.config.entity],visual=s?.attributes?.carvis_map_visual;
     const id=this.config.image_entity||s?.attributes?.carvis_map_image_entity;
+    this.updateRobot(s);
+    this.subscribe(visual?.scene);
     const image=typeof id==='string'&&id.startsWith('image.')?this._hass.states[id]:null;
     const ready=visual?.status==='ok';
     const reading=this._busy||visual?.status==='reading';
@@ -65,23 +365,53 @@ class CarvisMapCard extends HTMLElement {
       ? picture+(picture.includes('?')?'&':'?')+'v='+encodeURIComponent(image.state) : null;
     if(src!==this._imageSrc){
       this._imageSrc=src;
-      q('picture').hidden=true;q('placeholder').hidden=false;
-      if(src){q('placeholder').textContent='Harita görüntüleniyor…';q('picture').src=src;}
+      this.showPicture(false);
+      if(src&&!this._scene){q('placeholder').textContent='Harita görüntüleniyor…';q('picture').src=src;}
       else{q('picture').removeAttribute('src');}
     }
     if(!src)q('placeholder').textContent=reading?'TCL aktif haritası okunuyor…':ready?'Harita çözüldü; image varlığı henüz hazır değil.':'Haritayı yenile düğmesiyle mevcut haritayı oku.';
     q('dimensions').textContent=ready?visual.width+' × '+visual.height+' piksel'+(visual.resolution?' · '+Math.round(visual.resolution*100)+' cm/piksel':''):'';
-    q('updated').textContent=ready&&visual.checked_at?'Okuma: '+new Date(visual.checked_at*1000).toLocaleTimeString():'';
-    q('dock').textContent=ready?(visual.dock==='drawn'?'● Yeşil işaret: şarj istasyonu':visual.dock==='invalid_position'?'İstasyon koordinatı harita ile uyuşmadı.':'İstasyon konumu doğrulanmadı.')+' · Canlı robot konumu bu sürümde yok.':'';
-    const rooms=ready&&Array.isArray(visual.rooms)?visual.rooms:[];
-    const sig=JSON.stringify(rooms);
+    const readAt=Math.max(visual?.checked_at||0,this._readAt||0);
+    q('updated').textContent=ready&&readAt?'Okuma: '+new Date(readAt*1000).toLocaleTimeString():'';
+    q('dock').textContent=ready?(visual.dock==='drawn'?'Yeşil şimşekli simge: şarj istasyonu':visual.dock==='invalid_position'?'İstasyon koordinatı harita ile uyuşmadı.':'İstasyon konumu doğrulanmadı.')+(this.pathText()?' · '+this.pathText():''):'';
+    const scene=this._scene;
+    q('plan').style.display=scene?'':'none';
+    q('replay').hidden=!scene||!(this._track?.length>0);
+    q('replay').disabled=!!this._run?.replay||!!this._live;
+    if(scene&&!this._run)this.place(this._track?.length||0);
+    if(scene)this.showPicture(true);
+    if(scene){
+      const ratio=scene.view[2]/scene.view[3];
+      q('stage').style.aspectRatio=String(ratio);
+      q('stage').style.width='min(100%, '+Math.round((this.config.embedded?460:620)*ratio)+'px)';
+      q('stage').className='stage'+(this._run||s?.state==='cleaning'?' moving':'');
+    }else if(ready&&visual.width>0&&visual.height>0){
+      // Size the frame like the image, so relative label positions match its pixels.
+      const ratio=visual.width/visual.height;
+      q('stage').style.aspectRatio=String(ratio);
+      q('stage').style.width='min(100%, '+Math.round((this.config.embedded?380:460)*ratio)+'px)';
+    }
+    const rooms=this.validRooms();
+    // A refresh may bring another map or room layout; never save old fields onto it.
+    if(ready&&this._edit&&!this._saving&&!this.sameRooms(this._edit,visual,rooms)){
+      this._edit=null;
+      q('status').textContent=this._serviceError='Harita değişti, adlar kaydedilmedi. Oda adları formunu yeniden açın.';
+    }
+    q('editor').hidden=!this._edit;
+    q('edit').hidden=!!this._edit||!rooms.length;
+    const sig=JSON.stringify([rooms,scene?.key]);
     if(sig!==this._roomSignature){
-      this._roomSignature=sig;q('rooms').replaceChildren();
+      this._roomSignature=sig;q('rooms').replaceChildren();q('labels').replaceChildren();
       for(const item of rooms){
-        if(!Number.isInteger(item?.id)||item.id<1||item.id>64||!/^#[0-9a-f]{6}$/i.test(item.color))continue;
+        const name=typeof item.name==='string'?item.name:'';
         const el=document.createElement('span');el.className='room';
-        const swatch=document.createElement('i');swatch.className='swatch';swatch.style.backgroundColor=item.color;
-        el.append(swatch,document.createTextNode('ID '+item.id));q('rooms').append(el);
+        el.append(this.swatch(item.color),document.createTextNode(name?name+' (ID '+item.id+')':'ID '+item.id+(this.oldName(item)?' · onay bekleyen ad: '+this.oldName(item):'')));q('rooms').append(el);
+        if(!Array.isArray(item.label)||item.label.length!==2||item.label.some(v=>typeof v!=='number'||!(v>=0&&v<=1)))continue;
+        const label=document.createElement('span');label.className=name?'label':'label unnamed';
+        label.textContent=name||String(item.id);
+        let [x,y]=item.label;
+        if(scene){x=(x*scene.width-scene.view[0])/scene.view[2];y=(y*scene.height-scene.view[1])/scene.view[3];}
+        label.style.left=x*100+'%';label.style.top=y*100+'%';q('labels').append(label);
       }
     }
   }
@@ -382,7 +712,7 @@ if (!customElements.get('carvis-test-card')) customElements.define('carvis-test-
   if(!hass?.states){clear();return;}
   const urlId=new URLSearchParams(location.search).get('more-info-entity-id');
   const visible=[...walk(document)].filter(e=>e.localName==='more-info-vacuum'&&e.getClientRects().length);
-  const supported=id=>typeof id==='string'&&id.startsWith('vacuum.')&&['12','13'].includes(hass.states[id]?.attributes?.carvis_backend_version);
+  const supported=id=>typeof id==='string'&&id.startsWith('vacuum.')&&['12','13','14'].includes(hass.states[id]?.attributes?.carvis_backend_version);
   let vacuum,id;
   for(const element of visible){
     const ids=[element.stateObj?.entity_id,element._stateObj?.entity_id,element.entityId,element._entityId].filter(v=>typeof v==='string'&&v.startsWith('vacuum.'));

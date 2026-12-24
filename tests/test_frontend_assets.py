@@ -61,8 +61,8 @@ async def main():
         "/tcl_sweeva/static/carvis-test-card.js",
     }
     assert all(Path(p.path).is_file() and p.cache_headers is False for p in h.paths)
-    assert requests[-1] == "/tcl_sweeva/static/carvis-loader.js?v=0.13.0"
-    assert "/tcl_sweeva/static/carvis-test-card.js?v=0.13.0" in (SOURCE.parent / "frontend/carvis-loader.js").read_text()
+    assert requests[-1] == "/tcl_sweeva/static/carvis-loader.js?v=0.14.0"
+    assert "/tcl_sweeva/static/carvis-test-card.js?v=0.14.0" in (SOURCE.parent / "frontend/carvis-loader.js").read_text()
     h = FakeHass()
     h.fail_paths = True
     await register(h)

@@ -8,7 +8,7 @@
   const load=()=>{
     const app=document.querySelector('home-assistant');
     if(app?.hass){
-      import('/tcl_sweeva/static/carvis-test-card.js?v=0.13.0').catch(err=>console.warn('TCL Sweeva 6500: Carvis modülü yüklenemedi',err));
+      import('/tcl_sweeva/static/carvis-test-card.js?v=0.14.0').catch(err=>console.warn('TCL Sweeva 6500: Carvis modülü yüklenemedi',err));
     }else if(++attempts<600){
       window.setTimeout(load,200);
     }
