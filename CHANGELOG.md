@@ -1,5 +1,27 @@
 # Değişiklikler
 
+## 0.14.0 — Vektör harita, rota ve oda adları (24 Aralık 2026, canlı deneme bekliyor)
+
+Görseller ve dosya dosya sebepler: [docs/SURUM_0.14.0.md](docs/SURUM_0.14.0.md)
+
+- Harita vektör olarak çizilir, her boyutta net görünür ve boş kenarlar kırpılır. Robotun ölçüm çözünürlüğü (genellikle 5 cm/piksel) değişmez. Image varlığı PNG olarak kalır.
+- Rota: harita yanıtındaki `posArray` okunur. Robot temizlerken veya dönerken harita yaklaşık 10 saniyede bir okunur, hatada aralık 300 saniyeye kadar uzar; robot durunca veya çevrimdışı kalınca son bir okuma yapılır (en çok üç deneme) ve sorgu biter. Yanıt değişmiyorsa aralık 60 saniyeye çıkar. Okuma, başlat ve istasyona dön komutlarını bekletmez. **Rotayı oynat** son rotayı canlandırır.
+- Rota yalnızca noktaların en az %90'ı harita sınırları içindeyse çizilir. Tanınmayan biçimde çizilmez, kart bunu yazar.
+- Özgün robot, istasyon, ana fırça, yan fırça ve filtre çizimleri; robot durumu, pil ve sarf malzemesi yüzdeleri.
+- Harita geometrisi ve rota `tcl_sweeva/map/subscribe` WebSocket aboneliğiyle gönderilir; varlık durumuna ve geçmişe yazılmaz, yalnızca bellekte tutulur. Varlık okuma izni gerekir. Güncellemelerde yalnızca değişen plan ve yeni rota noktaları gönderilir.
+- Harita biçimi analizi `path_record` ile rota biçimini gösterir, konum göstermez.
+- `posArray` biçimi ve temizlik sırasında ne sıklıkla güncellendiği gerçek cihazda henüz doğrulanmadı.
+
+- Harita kartında **Oda adlarını düzenle**: haritadaki her oda numarasına ad verilir; ad haritanın üzerinde ve renk listesinde görünür. Adsız odalarda numara gösterilir.
+- Ad, odanın yaklaşık konumu ve alanıyla saklanır. Robot odaları yeniden numaralandırır, böler veya birleştirirse eski ad haritada gösterilmez, onaya sunulur.
+- Adlar harita kimliğine göre HA'nın kendi deposunda saklanır, TCL'ye veya robota gönderilmez. Entegrasyon kaydı silinince silinir.
+- `carvis_room_names` komutu: ekrandaki haritayı ve oda numaralarını doğrular; aynı adı iki odaya vermez.
+- Harita biçimi analizi artık `area` ve `autoAreaValue` kayıtlarının alan adlarını, türlerini, `id` değerlerini ve haritadaki oda numaralarını gösterir. Oda adı metni ve koordinat göstermez.
+- **Haritayı yenile**, arka plandaki okuma sürerken artık yok sayılmaz, sırasını bekler.
+- TCL oturumu reddettiğinde uygulanan 300 saniyelik bekleme, `retry_after` desteği olmayan HA 2025.12 öncesi sürümlerde de çalışır.
+- Harita özeti (oda adları ve etiket konumları) HA geçmiş kaydından çıkarıldı.
+- Çevrimdışı testlerden ve sentetik haritayla tarayıcı denemesinden geçti; canlı HA ve gerçek robot haritasında doğrulanmalıdır. Adlar henüz temizlik hedefi olarak kullanılmaz.
+
 ## 0.13.0 — Carvis V13 (24 Aralık 2026)
 
 - V13-A: Salt okunur harita biçimi analizi; Base64/LZ4 adayları, boyut ve byte istatistikleri.

@@ -120,7 +120,11 @@ Kullanıcının kendi cihazından elde ettiği uygulama davranışı ve alan tan
 4. İstasyonun ham X/Y değerleri milimetre ölçeğinden piksele çevrilir: x = (X / 1000 - x_min) / resolution; y = height - (Y / 1000 - y_min) / resolution. Harita sınırı içindeyse özgün işaret çizilir.
 5. PNG bellekte oluşturulur; HA Image varlığı ve kendi image proxy URL'si üzerinden gösterilir. Ham raster veya PNG kamuya açık bir www dizininde saklanmaz. Kullanıcı yenilemesi yeni API okuması yapar; image isteği önbelleği kullanır.
 
-carvis_map_render: görüntüyü yenile; carvis_map_probe: biçim/sayısal istatistik. İkisi de salt okunurdur. Canlı robot konumu ve yolu bu API'den henüz çıkarılmadı.
+carvis_room_names: ekrandaki haritanın oda numaralarına yerel ad verir (`mapId`, `names`), buluta veya robota istek göndermez. Raster numaralarının regionClean hedef ID'leriyle aynı olduğu doğrulanmadı.
+
+carvis_map_render: görüntüyü yenile; carvis_map_probe: biçim/sayısal istatistik. İkisi de salt okunurdur. Rota, aynı yanıttaki `posArray` alanından `[x, y]` milimetre çiftleri olarak okunur ve istasyonla aynı dönüşümle yerleştirilir. Bu biçim bir varsayımdır; uymazsa rota çizilmez. `pathId` değişince yeni rota başlar. Son nokta robotun bildirilen konumu sayılır.
+
+Robot çevrimiçi ve hareketliyken harita yaklaşık 10 saniyede bir okunur; altı değişmeyen yanıttan sonra aralık 60 saniyeye, hatalarda en çok 300 saniyeye çıkar. Kat planı bu sırada en sık 60 saniyede bir yeniden çizilir. Robot durunca son bir okuma yapılır, başarısızsa toplam üç kez denenir. TCL parolayı reddederse rota okuması bir saat durur; 10 dakikadan (uzun yoklama aralığında aralığın üç katından) eski robot durumu hareketli sayılmaz. Karta ilk iletide bütün sahne, sonra yalnızca değişen plan ve yeni rota noktaları (`path.from` sırasından başlayarak) gider.
 
 ## 8. V13-C arayüz ve tam paket
 

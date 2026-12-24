@@ -1,10 +1,10 @@
-# TCL Sweeva 6500 V13 — kurulum ve kullanım
+# TCL Sweeva 6500 0.14.0 — kurulum ve kullanım
 
 ## 1. Yedek ve hazırlık
 
 Home Assistant yapılandırmasını ve eski entegrasyon klasörünü yedekleyin. HA 2025.1 veya sonrası hedeflenir. TCL Home hesabınızda robotun bağlı ve çevrimiçi olması gerekir.
 
-V9–V12 veya önceki V13 testlerinden geçiyorsanız hesap kaydını, cihazları ve varlıkları kaldırmayın. Domain hâlâ `tcl_sweeva`. Eski Carvis JavaScript kaynaklarını önce kaldırın:
+V9–V13 sürümlerinden geçiyorsanız hesap kaydını, cihazları ve varlıkları kaldırmayın. Domain hâlâ `tcl_sweeva`. Eski Carvis JavaScript kaynaklarını önce kaldırın:
 - Ayarlar → Panolar → Kaynaklar'da `/local/carvis-test-card.js` ve eski versiyon sorgu parametreli kayıtları silin.
 - Varsa `configuration.yaml` içindeki yalnızca eski Carvis `frontend.extra_module_url` kaydını kaldırın. Diğer kaynaklara dokunmayın.
 - Eski `/config/www/carvis-test-card.js` dosyası artık gerekmez; yedekte kalabilir ancak tarayıcıya yüklenmemelidir.
@@ -16,11 +16,11 @@ V9–V12 veya önceki V13 testlerinden geçiyorsanız hesap kaydını, cihazlar�
 3. Home Assistant'ı yeniden başlatın. Yeni kurulumda [**Setup TCL Sweeva 6500**](https://my.home-assistant.io/redirect/config_flow_start/?domain=tcl_sweeva) bağlantısını kullanın.
 4. HACS'ı kullanırken aynı domain'i kullanan upstream depodan paralel güncelleme yapmayın.
 
-HACS kurulumu bu V13 dağıtımında canlı cihaz üzerinde ayrıca doğrulanmamıştır. Sorun olursa aşağıdaki manuel paket kullanılabilir.
+HACS kurulumu 0.14.0 sürümünde canlı cihaz üzerinde ayrıca doğrulanmamıştır. Sorun olursa aşağıdaki manuel paket kullanılabilir.
 
 ## 3. Manuel kurulum
 
-[TCL_Sweeva_6500_V13_Tam_Paket.zip](https://github.com/umit-akin/tcl_sweava_6500/raw/refs/heads/main/downloads/TCL_Sweeva_6500_V13_Tam_Paket.zip) arşivini açıp tüm entegrasyon klasörünü HA'nın config dizinine kopyalayın.
+[TCL_Sweeva_6500_0.14.0_Tam_Paket.zip](https://github.com/umit-akin/tcl_sweava_6500/raw/refs/heads/main/downloads/TCL_Sweeva_6500_0.14.0_Tam_Paket.zip) arşivini açıp tüm entegrasyon klasörünü HA'nın config dizinine kopyalayın.
 
 ```text
 /config/
@@ -35,6 +35,9 @@ HACS kurulumu bu V13 dağıtımında canlı cihaz üzerinde ayrıca doğrulanmam
         ├── map_data.py
         ├── map_probe.py
         ├── map_image.py
+        ├── map_scene.py
+        ├── room_names.py
+        ├── websocket.py
         ├── frontend_assets.py
         ├── frontend/
         │   ├── carvis-loader.js
@@ -51,7 +54,9 @@ HA'yı yeniden başlatın. Yeni kurulum: Ayarlar → Cihazlar ve hizmetler → E
 ## 4. Harita ve Carvis menüsü
 
 Tarayıcıda sert yenileme yapın (Ctrl+F5 veya uygulamanın webview önbelleğini yenileyin). Vacuum varlığını açın.
-- Konum/harita simgesi: altta harita açılır. **Haritayı yenile**, robotu hareket ettirmeden mevcut kat haritasını alır.
+- Konum/harita simgesi: altta harita açılır. **Haritayı yenile**, robotu hareket ettirmeden mevcut kat haritasını alır. Robot temizlerken harita ve rota kendiliğinden güncellenir.
+- **Oda adlarını düzenle**: oda numaralarına ad verir. Oda düzeni değişirse eski ad onayınıza sunulur; doğruysa yeniden kaydedin.
+- **Rotayı oynat**: temizlik bitince son rotayı canlandırır.
 - Sağ dişli: gruplandırılmış menü. Öğe seçince yalnızca ilgili bölüm altta açılır. Kapatma düğmesi ile gizleyin.
 - Robotu bul: Kullanım → Robotu bul. Harita düğmesi ses çalmaz.
 - Temizlik modu: Kullanım → Temizlik modu. Normal Başlat seçilen planı kullanır.
@@ -72,7 +77,7 @@ type: custom:carvis-map-card
 entity: vacuum.sweeva_ornek
 ```
 
-Örnek ID'yi kendi HA vacuum varlığınızla değiştirin. Otomatik yükleme başarısızsa eski kaynakları kaldırıp Ayarlar → Panolar → Kaynaklar altında `/tcl_sweeva/static/carvis-test-card.js?v=0.13.0` adresini **JavaScript modülü** olarak ekleyin. Birden fazla farklı modül URL'siyle aynı paketi yüklemeyin. HA Image varlığı da doğrudan standart resim kartında kullanılabilir; görseli ilk kez almak için haritayı yenileyin.
+Örnek ID'yi kendi HA vacuum varlığınızla değiştirin. Otomatik yükleme başarısızsa eski kaynakları kaldırıp Ayarlar → Panolar → Kaynaklar altında `/tcl_sweeva/static/carvis-test-card.js?v=0.14.0` adresini **JavaScript modülü** olarak ekleyin. Birden fazla farklı modül URL'siyle aynı paketi yüklemeyin. HA Image varlığı da doğrudan standart resim kartında kullanılabilir; görseli ilk kez almak için haritayı yenileyin.
 
 ## 5. Dönüş ve temizleme kontrolü
 
