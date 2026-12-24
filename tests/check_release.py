@@ -7,13 +7,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 PKG=ROOT/"custom_components/tcl_sweeva"
 manifest=json.loads((PKG/"manifest.json").read_text())
-assert manifest["domain"]=="tcl_sweeva" and manifest["version"]=="0.13.0" and manifest["name"]=="TCL Sweeva 6500"
+assert manifest["domain"]=="tcl_sweeva" and manifest["version"]=="0.14.0" and manifest["name"]=="TCL Sweeva 6500"
 assert manifest["config_flow"] is True and manifest["requirements"]
 assert manifest["documentation"]=="https://github.com/umit-akin/tcl_sweava_6500"
 assert (ROOT/"LICENSE").is_file() and "iwanstudio" in (ROOT/"LICENSE").read_text()
 assert (ROOT/"NOTICE").is_file() and "nemesa" in (ROOT/"NOTICE").read_text()
 modules={p.stem for p in PKG.glob("*.py")}
-assert {"__init__", "api", "map_data", "map_probe", "map_image", "image", "frontend_assets", "coordinator", "config_flow", "vacuum", "select", "sensor", "binary_sensor", "switch", "button", "history", "entity", "const", "models", "diagnostics", "carvis_mqtt", "carvis_discovery"}<=modules
+assert {"__init__", "api", "map_data", "map_probe", "map_image", "map_scene", "room_names", "websocket", "image", "frontend_assets", "coordinator", "config_flow", "vacuum", "select", "sensor", "binary_sensor", "switch", "button", "history", "entity", "const", "models", "diagnostics", "carvis_mqtt", "carvis_discovery"}<=modules
 for f in PKG.glob("*.py"):
     parsed=ast.parse(f.read_text())
     for node in ast.walk(parsed):

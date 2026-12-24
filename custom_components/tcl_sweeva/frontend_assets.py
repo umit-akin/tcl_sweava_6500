@@ -14,7 +14,7 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 _ASSETS = Path(__file__).parent / "frontend"
 _STATIC = "/tcl_sweeva/static"
-_LOADER = f"{_STATIC}/carvis-loader.js?v=0.13.0"
+_LOADER = f"{_STATIC}/carvis-loader.js?v=0.14.0"
 _KEY_LOCK = f"{DOMAIN}_frontend_lock"
 _KEY_PATHS = f"{DOMAIN}_frontend_paths"
 _KEY_REGISTERED = f"{DOMAIN}_frontend_registered"

@@ -8,6 +8,8 @@ Depo kök dizininde:
 python tests/test_carvis_offline.py
 python tests/test_map_probe.py
 python tests/test_map_image.py
+python tests/test_map_scene.py
+python tests/test_room_names.py
 python tests/test_frontend_assets.py
 python -m compileall -q custom_components
 node --check www/carvis-test-card.js
@@ -17,7 +19,7 @@ node tests/test_frontend.js
 python tests/check_release.py
 ```
 
-Python çevrimdışı test gerçek fonksiyonları AST aracılığıyla ayırarak sahte cloud, coordinator ve AWS publish çağrılarıyla çalıştırır. Home Assistant, gerçek hesap, ağ veya robot gerektirmez. Bunlar tam HA runtime testi değildir. JS simülasyonu temel varlık seçimini, gruplu menüyü, tek açık bölüm ve harita gösterme mantığını doğrular; gerçek HA shadow DOM uyumluluğunu kanıtlamaz.
+Python çevrimdışı test gerçek fonksiyonları AST aracılığıyla ayırarak sahte cloud, coordinator ve AWS publish çağrılarıyla çalıştırır. Home Assistant, gerçek hesap, ağ veya robot gerektirmez. Bunlar tam HA runtime testi değildir. JS simülasyonu temel varlık seçimini, gruplu menüyü, tek açık bölüm ve harita gösterme mantığını doğrular; gerçek HA shadow DOM uyumluluğunu kanıtlamaz. `test_map_frontend.js` kartın aboneliğini, parça parça gelen rotayı, robotun ilerlemesini ve rota oynatmayı da sınar.
 
 Test kapsamı: V11 temizlik, duraklat/devam/stop/şarj servisleri, doğru topic, paket alanları, QoS, aktif harita API yolu, mapId vs mapID, X/Y özeti, yanlış harita ve eksik hedef reddi, API 401/403 davranışı, eski sürüme fallback, manuel karşılaştırma, sorgu sürerken stop ile iptal, temel locate ve ham test parametreleri.
 
@@ -42,6 +44,7 @@ Gönderimin fiziksel etkisini gözlemleyin. Hareket beklenmedikse robotu durduru
 
 - TCL Home e-posta/parolası HA yapılandırma girişinde saklanır. GitHub'a veya dashboard JavaScript'ine koymayın.
 - Oturum anahtarları, geçici AWS anahtarları ve varsa imzalı MQTT URL'lerini paylaşmayın. Debug loglarında ham shadow/cihaz kimliği yayıncı pakette kaldırıldı.
+- Oda adları, odanın yaklaşık merkezi ve alanıyla birlikte HA'nın `.storage` klasöründe saklanır; böylece ad, numarası değişen odada gösterilmez. Adlar, etiket konumları ve oda merkezleri vacuum varlığının özelliklerinde görünür, HA geçmiş kaydına yazılmaz.
 - HA state ve history içinde cihaz adı, temizlik sayaçları, istasyonun ham koordinatları ve harita kimliği bulunabilir.
 - Debug paneli isteğe bağlı olarak `/config/carvis_shadow_trace.jsonl`, `/config/carvis_mqtt_trace.jsonl` ve `/config/carvis_discovery.json` dosyalarını oluşturabilir. Bunlar cihaz/ev bilgileri içerebilir. GitHub'a veya halka açık `www` dizinine koymayın.
 - Bir teşhis dosyası göndermeniz gerekiyorsa cihaz kimliği, hesap, mapId, koordinat, token, seri numarası, zaman bilgileri ve kişisel konumları anonimleştirin. Geliştiriciye sadece gerekli hatanın kısa sansürlü kısmını gönderin.
@@ -49,4 +52,4 @@ Gönderimin fiziksel etkisini gözlemleyin. Hareket beklenmedikse robotu durduru
 
 ## Bilinen sınırlar
 
-Bağlantı kesilirse bulut kontrolü çalışmaz. AWS izinleri firmware/bölgeye göre farklılık gösterebilir. `cloudType=1` EMQ kontrolü uygulanmadı. Aktif harita bulunamazsa önceki V11 uyumluluk fallback'i 1 olabilir; bu başka cihazlar için doğru kabul edilemez. V13 görsel harita ve istasyon koordinat dönüşümü vardır; canlı robot konumu, rota izi ve haritadan hedef seçimi yoktur. PNG yalnızca bellekte saklanır; HA Image proxy kullanılır. Harita özet özellikleri HA kayıtlarına girebilir.
+Bağlantı kesilirse bulut kontrolü çalışmaz. AWS izinleri firmware/bölgeye göre farklılık gösterebilir. `cloudType=1` EMQ kontrolü uygulanmadı. Aktif harita bulunamazsa önceki V11 uyumluluk fallback'i 1 olabilir; bu başka cihazlar için doğru kabul edilemez. Rota robotun bildirdiği noktalardan çizilir; biçimi ve temizlikte ne sıklıkla yenilendiği gerçek cihazda doğrulanmadı. Haritadan hedef seçimi yoktur. PNG, vektör harita ve rota yalnızca bellekte tutulur; PNG HA Image proxy ile, geometri ve rota yetki denetimli WebSocket aboneliğiyle sunulur. Oda adları ve etiket konumlarını içeren harita özeti (`carvis_map_visual`) HA geçmiş kaydına yazılmaz; harita kimliği, sınırları ve istasyon koordinatını içeren `carvis_map` ile biçim analizi (`carvis_map_probe`) yazılabilir.

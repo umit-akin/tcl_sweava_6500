@@ -12,7 +12,10 @@
   "requirements": [
     "boto3>=1.34"
   ],
-  "version": "0.13.0",
+  "version": "0.14.0",
+  "dependencies": [
+    "websocket_api"
+  ],
   "after_dependencies": [
     "frontend"
   ]

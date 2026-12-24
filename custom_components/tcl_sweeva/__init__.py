@@ -15,6 +15,7 @@ from .api import TclApiError, TclAuthError, TclCloud
 from .const import DOMAIN
 from .coordinator import SweevaCoordinator
 from .frontend_assets import async_register_frontend
+from .websocket import async_register_websocket
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,6 +76,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SweevaConfigEntry) -> bo
     entry.runtime_data = SweevaData(cloud=cloud, coordinators=coordinators, errors=errors)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_register_websocket(hass)
     await async_register_frontend(hass)
     return True
 
@@ -93,4 +95,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: SweevaConfigEntry) -> N
     data = await devices.async_load() or {}
     for device_id in data.get("device_ids", []):
         await Store(hass, 1, f"{DOMAIN}.history.{device_id}").async_remove()
+        await Store(hass, 1, f"{DOMAIN}.rooms.{device_id}").async_remove()
     await devices.async_remove()

@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from test_map_probe import RAW_BLOCK, DECODED
 from test_carvis_offline import Coordinator, Vacuum, functions, TclApiError, TclAuthError, ServiceValidationError
+from carvis_probe_tests.map_scene import load_map
 from carvis_probe_tests.map_image import decode_current_map, point_to_pixel, top_down_grid, render_current_map
 
 
@@ -119,16 +120,26 @@ class MapImageTests(unittest.TestCase):
 
 class ImageServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_service_read_only_and_failure_clears_previous_image(self):
-        for name,fn in functions("coordinator.py","SweevaCoordinator",["async_render_map","map_visual_diagnostics"],
-            dict(render_current_map=render_current_map,TclAuthError=TclAuthError,TclApiError=TclApiError,
+        for name,fn in functions("coordinator.py","SweevaCoordinator",["async_render_map","_async_load_map","_notify_map_listeners","map_visual_diagnostics"],
+            dict(load_map=load_map,TclAuthError=TclAuthError,TclApiError=TclApiError,
+                 match_room_names=lambda rows,layout:({},{}),
                  datetime=datetime,timezone=timezone,time=time)).items():
             setattr(Coordinator,name,property(fn) if name=="map_visual_diagnostics" else fn)
         c=Coordinator()
         c._map_render_lock=asyncio.Lock()
         c._map_visual={"status":"not_read"}
+        c.room_names={}
+        c._map_session="abc"
+        c._map_drawn=c._map_scene=c._map_track=c._map_read_at=None
+        c._map_layout,c._manual_reads={},0
+        c._map_path={"status":"not_read","points":[]}
+        notified=[]
+        c._map_listeners={lambda:notified.append(1)}
         c.map_png=None
         c.map_image_updated_at=None
-        async def executor(fn,*args):return fn(*args)
+        async def executor(fn,*args):
+            await asyncio.sleep(0)  # let requests overlap, as in Home Assistant
+            return fn(*args)
         c.hass=SimpleNamespace(async_add_executor_job=executor)
         c.cloud.map_reply=payload(DECODED,4,6,RAW_BLOCK)
         vac=Vacuum(c)
@@ -136,15 +147,30 @@ class ImageServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(c.cloud.rest_calls),1)
         self.assertEqual(c.map_visual_diagnostics["status"],"ok")
         self.assertIsNotNone(c.map_image_updated_at)
+        self.assertTrue(c.map_visual_diagnostics["scene"].startswith("abc-"))
+        self.assertEqual(c._map_path["status"],"empty")
+        self.assertEqual(len(notified),1)
         self.assertEqual(c.map_png[:8],b"\x89PNG\r\n\x1a\n")
         self.assertFalse(c.cloud._iot.calls)
         with self.assertRaises(ServiceValidationError):
             await vac.async_send_command("carvis_map_render",{"unknown":1})
         self.assertEqual(len(c.cloud.rest_calls),1)
+        # A refresh during a background read waits for its turn; further presses share it.
+        await c._map_render_lock.acquire()
+        presses=[asyncio.create_task(vac.async_send_command("carvis_map_render")) for _ in range(3)]
+        await asyncio.sleep(0)
+        self.assertEqual(len(c.cloud.rest_calls),1)
+        c._map_render_lock.release()
+        await asyncio.gather(*presses)
+        self.assertEqual(len(c.cloud.rest_calls),2)
+        self.assertEqual(c.map_visual_diagnostics["status"],"ok")
+        await asyncio.gather(*(vac.async_send_command("carvis_map_render") for _ in range(4)))
+        self.assertEqual(len(c.cloud.rest_calls),3)  # presses at the same moment share one read
         c.cloud.map_reply=TclApiError("unavailable")
         await vac.async_send_command("carvis_map_render")
         self.assertIsNone(c.map_png)
         self.assertIsNone(c.map_image_updated_at)
+        self.assertIsNone(c._map_scene)
         self.assertEqual(c.map_visual_diagnostics["status"],"unavailable")
         self.assertFalse(c.cloud._iot.calls)
 
